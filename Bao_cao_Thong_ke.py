@@ -144,3 +144,5 @@ class TabThongKe(ttk.Frame):
             }
             if LuuTruJSON.ghi_file(path, tong_hop):
                 messagebox.showinfo("Xuất JSON", "Đã xuất báo cáo JSON tổng hợp thành công!")
+
+
