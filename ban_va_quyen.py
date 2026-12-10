@@ -134,10 +134,11 @@ class KhoanThuHoiPhi:
 
 
 class TaiKhoan:
-    def __init__(self, ten_dang_nhap, mat_khau_hash, vai_tro="User"):
+    def __init__(self, ten_dang_nhap, mat_khau_hash, vai_tro="User", ma_dinh_danh=None):
         self.ten_dang_nhap = ten_dang_nhap
         self.mat_khau_hash = mat_khau_hash
         self.vai_tro = vai_tro  # "Admin" hoặc "User"
+        self.ma_dinh_danh = ma_dinh_danh
 
     @staticmethod
     def bam_mat_khau(mat_khau):
@@ -147,8 +148,15 @@ class TaiKhoan:
         return {
             "ten_dang_nhap": self.ten_dang_nhap,
             "mat_khau_hash": self.mat_khau_hash,
-            "vai_tro": self.vai_tro
+            "vai_tro": self.vai_tro,
+            "ma_dinh_danh": self.ma_dinh_danh
         }
+
+    def la_admin(self):
+        return self.vai_tro == "Admin"
+
+    def la_sinh_vien(self):
+        return self.vai_tro == "User"
 
 
 class QuanLyTaiKhoan:
@@ -164,26 +172,52 @@ class QuanLyTaiKhoan:
 
     def tai_du_lieu(self):
         data = LuuTruJSON.doc_file(FILE_TAI_KHOAN, [])
-        return [TaiKhoan(d["ten_dang_nhap"], d["mat_khau_hash"], d["vai_tro"]) for d in data]
+        return [
+            TaiKhoan(
+                d["ten_dang_nhap"],
+                d["mat_khau_hash"],
+                d["vai_tro"],
+                d.get("ma_dinh_danh")
+            )
+            for d in data
+        ]
 
     def luu_du_lieu(self):
         LuuTruJSON.ghi_file(FILE_TAI_KHOAN, [tk.to_dict() for tk in self.ds_tk])
 
-    def dang_nhap(self, username, password):
+    def dang_nhap(self, username, password, vai_tro=None):
         pw_hash = TaiKhoan.bam_mat_khau(password)
         for tk in self.ds_tk:
             if tk.ten_dang_nhap == username and tk.mat_khau_hash == pw_hash:
+                if vai_tro is not None and tk.vai_tro != vai_tro:
+                    return None
                 return tk
         return None
 
-    def tao_tai_khoan(self, username, password, vai_tro="User"):
+    def tao_tai_khoan(self, username, password, vai_tro="User", ma_dinh_danh=None):
+        if vai_tro != "User":
+            return False, "Chỉ được đăng ký tài khoản Sinh viên."
         if not username.strip() or len(password) < 4:
             return False, "Tên đăng nhập không được trống và mật khẩu tối thiểu 4 ký tự."
         if any(tk.ten_dang_nhap == username for tk in self.ds_tk):
             return False, "Tên đăng nhập đã tồn tại."
-        self.ds_tk.append(TaiKhoan(username.strip(), TaiKhoan.bam_mat_khau(password), vai_tro))
+        if ma_dinh_danh:
+            if any(tk.ma_dinh_danh == ma_dinh_danh for tk in self.ds_tk):
+                return False, "Thành viên này đã được liên kết với tài khoản khác."
+        self.ds_tk.append(TaiKhoan(username.strip(), TaiKhoan.bam_mat_khau(password), "User", ma_dinh_danh))
         self.luu_du_lieu()
         return True, "Tạo tài khoản thành công!"
+
+    def tao_tai_khoan_sinh_vien(self, username, password, ma_dinh_danh):
+        ma_dinh_danh = ma_dinh_danh.strip()
+        if not ma_dinh_danh:
+            return False, "Vui lòng nhập mã thành viên."
+
+        ds_thanh_vien = LuuTruJSON.doc_file(FILE_THANH_VIEN, [])
+        if not any(tv.get("ma_dinh_danh") == ma_dinh_danh for tv in ds_thanh_vien):
+            return False, "Không tìm thấy thành viên với mã này."
+
+        return self.tao_tai_khoan(username, password, "User", ma_dinh_danh)
 
     def doi_mat_khau(self, username, mk_cu, mk_moi):
         if len(mk_moi) < 4:
@@ -224,28 +258,106 @@ class CuaSoDangNhap(tk.Toplevel):
         self.ent_pass.grid(row=2, column=1, pady=5)
         self.ent_pass.insert(0, "123456")
 
-        btn_frame = ttk.Frame(frame)
-        btn_frame.grid(row=3, column=0, columnspan=2, pady=15)
-        ttk.Button(btn_frame, text="Đăng nhập", command=self.xu_ly_dang_nhap).pack(side=tk.LEFT, padx=5)
-        ttk.Button(btn_frame, text="Đăng ký (User)", command=self.xu_ly_dang_ky).pack(side=tk.LEFT, padx=5)
+        ttk.Label(frame, text="Mã TV (đăng ký SV):").grid(row=3, column=0, sticky=tk.W, pady=5)
+        self.ent_ma_tv = ttk.Entry(frame, width=25)
+        self.ent_ma_tv.grid(row=3, column=1, pady=5)
 
-        ttk.Label(frame, text="Mặc định: admin/123456 hoặc sinhvien/123456", font=("Arial", 8, "italic")).grid(row=4, column=0, columnspan=2)
+        btn_frame = ttk.Frame(frame)
+        btn_frame.grid(row=4, column=0, columnspan=2, pady=15)
+        ttk.Button(btn_frame, text="Đăng nhập Admin", command=self.xu_ly_dang_nhap_admin).pack(side=tk.LEFT, padx=5)
+        ttk.Button(btn_frame, text="Đăng nhập Sinh viên", command=self.xu_ly_dang_nhap).pack(side=tk.LEFT, padx=5)
+        ttk.Button(btn_frame, text="Đăng ký Sinh viên", command=self.xu_ly_dang_ky).pack(side=tk.LEFT, padx=5)
+
+        ttk.Label(
+            frame,
+            text="Mặc định: admin/123456 hoặc sinhvien/123456",
+            font=("Arial", 8, "italic")
+        ).grid(row=5, column=0, columnspan=2)
         self.bind("<Return>", lambda e: self.xu_ly_dang_nhap())
 
-    def xu_ly_dang_nhap(self):
-        tk_obj = self.ql_tk.dang_nhap(self.ent_user.get().strip(), self.ent_pass.get())
+    def _xu_ly_dang_nhap_theo_vai_tro(self, vai_tro):
+        tk_obj = self.ql_tk.dang_nhap(
+            self.ent_user.get().strip(),
+            self.ent_pass.get(),
+            vai_tro
+        )
         if tk_obj:
             self.destroy()
-            self.callback_thanh_cong(tk_obj)
+            if tk_obj.la_admin():
+                self.callback_thanh_cong(tk_obj)
+            else:
+                CuaSoSinhVien(self.master, tk_obj)
         else:
-            messagebox.showerror("Lỗi", "Sai tên đăng nhập hoặc mật khẩu!")
+            messagebox.showerror("Lỗi", "Sai tài khoản, mật khẩu hoặc vai trò đăng nhập!")
+
+    def xu_ly_dang_nhap_admin(self):
+        self._xu_ly_dang_nhap_theo_vai_tro("Admin")
+
+    def xu_ly_dang_nhap(self):
+        self._xu_ly_dang_nhap_theo_vai_tro("User")
 
     def xu_ly_dang_ky(self):
-        ok, msg = self.ql_tk.tao_tai_khoan(self.ent_user.get().strip(), self.ent_pass.get(), "User")
+        ok, msg = self.ql_tk.tao_tai_khoan_sinh_vien(
+            self.ent_user.get().strip(),
+            self.ent_pass.get(),
+            self.ent_ma_tv.get()
+        )
         if ok:
             messagebox.showinfo("Thành công", msg)
         else:
             messagebox.showwarning("Thông báo", msg)
+
+
+class CuaSoSinhVien(tk.Toplevel):
+    def __init__(self, master, tai_khoan):
+        super().__init__(master)
+        self.title("Thông tin cá nhân Sinh viên")
+        self.geometry("430x390")
+        self.resizable(False, False)
+        self.protocol("WM_DELETE_WINDOW", master.destroy)
+
+        frame = ttk.Frame(self, padding=20)
+        frame.pack(fill=tk.BOTH, expand=True)
+
+        ttk.Label(
+            frame,
+            text="HỒ SƠ CÁ NHÂN",
+            font=("Arial", 13, "bold")
+        ).pack(pady=(0, 15))
+
+        ds_thanh_vien = LuuTruJSON.doc_file(FILE_THANH_VIEN, [])
+        thong_tin = next(
+            (
+                tv for tv in ds_thanh_vien
+                if tv.get("ma_dinh_danh") == tai_khoan.ma_dinh_danh
+            ),
+            None
+        )
+
+        if thong_tin is None:
+            ttk.Label(
+                frame,
+                text="Tài khoản chưa được liên kết với hồ sơ thành viên.",
+                foreground="red",
+                wraplength=360,
+                justify=tk.CENTER
+            ).pack(pady=20)
+            return
+
+        cac_truong = [
+            ("Mã thành viên", thong_tin.get("ma_dinh_danh", "")),
+            ("Họ tên", thong_tin.get("ho_ten", "")),
+            ("Email", thong_tin.get("email", "")),
+            ("Số điện thoại", thong_tin.get("sdt", "")),
+            ("Ban", thong_tin.get("ban", "")),
+            ("Chức vụ", thong_tin.get("chuc_vu", "")),
+            ("Điểm hoạt động", thong_tin.get("diem_hoat_dong", 0))
+        ]
+        for nhan, gia_tri in cac_truong:
+            dong = ttk.Frame(frame)
+            dong.pack(fill=tk.X, pady=4)
+            ttk.Label(dong, text=f"{nhan}:", width=18).pack(side=tk.LEFT)
+            ttk.Label(dong, text=str(gia_tri), wraplength=260).pack(side=tk.LEFT)
 
 
 # --- TAB QUẢN LÝ HỘI PHÍ ---
