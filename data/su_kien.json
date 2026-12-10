@@ -1,0 +1,30 @@
+[
+    {
+        "ma_sk": "SK01",
+        "ten_sk": "Workshop Python",
+        "ngay_to_chuc": "2026-12-11",
+        "dia_diem": "Hội trường 1",
+        "diem_cong": 15
+    },
+    {
+        "ma_sk": "SK02",
+        "ten_sk": "Hội trại Tân SV",
+        "ngay_to_chuc": "2026-12-12",
+        "dia_diem": "Hội trường 2",
+        "diem_cong": 15
+    },
+    {
+        "ma_sk": "SK03",
+        "ten_sk": "Giải chạy bộ",
+        "ngay_to_chuc": "2026-12-13",
+        "dia_diem": "Hội trường 3",
+        "diem_cong": 15
+    },
+    {
+        "ma_sk": "SK04",
+        "ten_sk": "Talkshow AI",
+        "ngay_to_chuc": "2026-12-14",
+        "dia_diem": "Hội trường 4",
+        "diem_cong": 15
+    }
+]
