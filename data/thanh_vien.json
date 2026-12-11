@@ -1,74 +1,902 @@
 [
     {
         "ma_dinh_danh": "TV001",
-        "ho_ten": "Vũ Đăng Phúc",
+        "ho_ten": "Vũ Hoàng Ngọc",
         "email": "sv1@huit.edu.vn",
         "sdt": "0901234501",
-        "ban": "Ban Chuyên Môn",
+        "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 21
+        "diem_hoat_dong": 42
     },
     {
         "ma_dinh_danh": "TV002",
-        "ho_ten": "Nguyễn Văn Nam",
+        "ho_ten": "Lê Thị Bình",
         "email": "sv2@huit.edu.vn",
         "sdt": "0901234502",
-        "ban": "Ban Sự Kiện",
+        "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 81
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV003",
-        "ho_ten": "Huỳnh Văn Thư",
+        "ho_ten": "Lê Văn Thư",
         "email": "sv3@huit.edu.vn",
         "sdt": "0901234503",
-        "ban": "Ban Chủ Nhiệm",
-        "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 61
-    },
-    {
-        "ma_dinh_danh": "TV004",
-        "ho_ten": "Lê Thị Ngọc",
-        "email": "sv4@huit.edu.vn",
-        "sdt": "0901234504",
-        "ban": "Ban Hậu Cần",
-        "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 57
-    },
-    {
-        "ma_dinh_danh": "TV005",
-        "ho_ten": "Phạm Văn Phúc",
-        "email": "sv5@huit.edu.vn",
-        "sdt": "0901234505",
-        "ban": "Ban Chuyên Môn",
-        "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 11
-    },
-    {
-        "ma_dinh_danh": "TV006",
-        "ho_ten": "Phạm Đăng Ngọc",
-        "email": "sv6@huit.edu.vn",
-        "sdt": "0901234506",
-        "ban": "Ban Truyền Thông",
-        "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 91
-    },
-    {
-        "ma_dinh_danh": "TV007",
-        "ho_ten": "Huỳnh Văn An",
-        "email": "sv7@huit.edu.vn",
-        "sdt": "0901234507",
-        "ban": "Ban Truyền Thông",
+        "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
         "diem_hoat_dong": 29
     },
     {
+        "ma_dinh_danh": "TV004",
+        "ho_ten": "Vũ Văn Linh",
+        "email": "sv4@huit.edu.vn",
+        "sdt": "0901234504",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 63
+    },
+    {
+        "ma_dinh_danh": "TV005",
+        "ho_ten": "Huỳnh Hoàng An",
+        "email": "sv5@huit.edu.vn",
+        "sdt": "0901234505",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 46
+    },
+    {
+        "ma_dinh_danh": "TV006",
+        "ho_ten": "Huỳnh Văn Ngọc",
+        "email": "sv6@huit.edu.vn",
+        "sdt": "0901234506",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 77
+    },
+    {
+        "ma_dinh_danh": "TV007",
+        "ho_ten": "Huỳnh Minh Thư",
+        "email": "sv7@huit.edu.vn",
+        "sdt": "0901234507",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 78
+    },
+    {
         "ma_dinh_danh": "TV008",
-        "ho_ten": "Vũ Minh Linh",
+        "ho_ten": "Trần Văn Linh",
         "email": "sv8@huit.edu.vn",
         "sdt": "0901234508",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 19
+    },
+    {
+        "ma_dinh_danh": "TV009",
+        "ho_ten": "Nguyễn Văn Bình",
+        "email": "sv09@huit.edu.vn",
+        "sdt": "0901234509",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 62
+    },
+    {
+        "ma_dinh_danh": "TV010",
+        "ho_ten": "Trần Anh Khoa",
+        "email": "sv10@huit.edu.vn",
+        "sdt": "0901234510",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 94
+    },
+    {
+        "ma_dinh_danh": "TV011",
+        "ho_ten": "Bùi Minh Huy",
+        "email": "sv11@huit.edu.vn",
+        "sdt": "0901234511",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 62
+    },
+    {
+        "ma_dinh_danh": "TV012",
+        "ho_ten": "Bùi Thanh Trang",
+        "email": "sv12@huit.edu.vn",
+        "sdt": "0901234512",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 59
+    },
+    {
+        "ma_dinh_danh": "TV013",
+        "ho_ten": "Hồ Quốc Linh",
+        "email": "sv13@huit.edu.vn",
+        "sdt": "0901234513",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 14
+    },
+    {
+        "ma_dinh_danh": "TV014",
+        "ho_ten": "Nguyễn Văn Bình",
+        "email": "sv14@huit.edu.vn",
+        "sdt": "0901234514",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Trưởng ban",
+        "diem_hoat_dong": 73
+    },
+    {
+        "ma_dinh_danh": "TV015",
+        "ho_ten": "Lê Quốc Ngọc",
+        "email": "sv15@huit.edu.vn",
+        "sdt": "0901234515",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Trưởng ban",
+        "diem_hoat_dong": 28
+    },
+    {
+        "ma_dinh_danh": "TV016",
+        "ho_ten": "Nguyễn Minh Khoa",
+        "email": "sv16@huit.edu.vn",
+        "sdt": "0901234516",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Trưởng ban",
+        "diem_hoat_dong": 43
+    },
+    {
+        "ma_dinh_danh": "TV017",
+        "ho_ten": "Phạm Văn Linh",
+        "email": "sv17@huit.edu.vn",
+        "sdt": "0901234517",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
         "diem_hoat_dong": 40
+    },
+    {
+        "ma_dinh_danh": "TV018",
+        "ho_ten": "Nguyễn Quốc An",
+        "email": "sv18@huit.edu.vn",
+        "sdt": "0901234518",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Trưởng ban",
+        "diem_hoat_dong": 95
+    },
+    {
+        "ma_dinh_danh": "TV019",
+        "ho_ten": "Vũ Hoàng Huy",
+        "email": "sv19@huit.edu.vn",
+        "sdt": "0901234519",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 24
+    },
+    {
+        "ma_dinh_danh": "TV020",
+        "ho_ten": "Vũ Anh Ngọc",
+        "email": "sv20@huit.edu.vn",
+        "sdt": "0901234520",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 23
+    },
+    {
+        "ma_dinh_danh": "TV021",
+        "ho_ten": "Huỳnh Minh Đạt",
+        "email": "sv21@huit.edu.vn",
+        "sdt": "0901234521",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 75
+    },
+    {
+        "ma_dinh_danh": "TV022",
+        "ho_ten": "Lê Minh Ngọc",
+        "email": "sv22@huit.edu.vn",
+        "sdt": "0901234522",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 27
+    },
+    {
+        "ma_dinh_danh": "TV023",
+        "ho_ten": "Đặng Hoàng Thư",
+        "email": "sv23@huit.edu.vn",
+        "sdt": "0901234523",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Trưởng ban",
+        "diem_hoat_dong": 25
+    },
+    {
+        "ma_dinh_danh": "TV024",
+        "ho_ten": "Nguyễn Hoàng Ngọc",
+        "email": "sv24@huit.edu.vn",
+        "sdt": "0901234524",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 59
+    },
+    {
+        "ma_dinh_danh": "TV025",
+        "ho_ten": "Đặng Quốc Trang",
+        "email": "sv25@huit.edu.vn",
+        "sdt": "0901234525",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 17
+    },
+    {
+        "ma_dinh_danh": "TV026",
+        "ho_ten": "Hồ Quốc Phúc",
+        "email": "sv26@huit.edu.vn",
+        "sdt": "0901234526",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 80
+    },
+    {
+        "ma_dinh_danh": "TV027",
+        "ho_ten": "Hồ Anh Trang",
+        "email": "sv27@huit.edu.vn",
+        "sdt": "0901234527",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 79
+    },
+    {
+        "ma_dinh_danh": "TV028",
+        "ho_ten": "Trần Quốc Nam",
+        "email": "sv28@huit.edu.vn",
+        "sdt": "0901234528",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Trưởng ban",
+        "diem_hoat_dong": 70
+    },
+    {
+        "ma_dinh_danh": "TV029",
+        "ho_ten": "Phạm Minh Thư",
+        "email": "sv29@huit.edu.vn",
+        "sdt": "0901234529",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 56
+    },
+    {
+        "ma_dinh_danh": "TV030",
+        "ho_ten": "Nguyễn Thị Thư",
+        "email": "sv30@huit.edu.vn",
+        "sdt": "0901234530",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 88
+    },
+    {
+        "ma_dinh_danh": "TV031",
+        "ho_ten": "Trần Quốc Sơn",
+        "email": "son.tran031@huit.edu.vn",
+        "sdt": "0912403031",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 77
+    },
+    {
+        "ma_dinh_danh": "TV032",
+        "ho_ten": "Lê Bảo Thảo",
+        "email": "thao.le032@huit.edu.vn",
+        "sdt": "0933103032",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 99
+    },
+    {
+        "ma_dinh_danh": "TV033",
+        "ho_ten": "Lý Thanh Hải",
+        "email": "hai.ly033@huit.edu.vn",
+        "sdt": "0969645033",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 92
+    },
+    {
+        "ma_dinh_danh": "TV034",
+        "ho_ten": "Ngô Minh Vy",
+        "email": "vy.ngo034@huit.edu.vn",
+        "sdt": "0354295034",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 54
+    },
+    {
+        "ma_dinh_danh": "TV035",
+        "ho_ten": "Hồ Đức Nhân",
+        "email": "nhan.ho035@huit.edu.vn",
+        "sdt": "0358397035",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 30
+    },
+    {
+        "ma_dinh_danh": "TV036",
+        "ho_ten": "Vũ Minh Chi",
+        "email": "chi.vu036@huit.edu.vn",
+        "sdt": "0971344036",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 90
+    },
+    {
+        "ma_dinh_danh": "TV037",
+        "ho_ten": "Trịnh Quốc Sơn",
+        "email": "son.trinh037@huit.edu.vn",
+        "sdt": "0941117037",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 24
+    },
+    {
+        "ma_dinh_danh": "TV038",
+        "ho_ten": "Trần Minh Chi",
+        "email": "chi.tran038@huit.edu.vn",
+        "sdt": "0906413038",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 24
+    },
+    {
+        "ma_dinh_danh": "TV039",
+        "ho_ten": "Đinh Quốc Khang",
+        "email": "khang.dinh039@huit.edu.vn",
+        "sdt": "0798953039",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 42
+    },
+    {
+        "ma_dinh_danh": "TV040",
+        "ho_ten": "Trịnh Thanh Tâm",
+        "email": "tam.trinh040@huit.edu.vn",
+        "sdt": "0708744040",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 46
+    },
+    {
+        "ma_dinh_danh": "TV041",
+        "ho_ten": "Lý Hữu Hiếu",
+        "email": "hieu.ly041@huit.edu.vn",
+        "sdt": "0912588041",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 99
+    },
+    {
+        "ma_dinh_danh": "TV042",
+        "ho_ten": "Ngô Khánh Ly",
+        "email": "ly.ngo042@huit.edu.vn",
+        "sdt": "0988651042",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 21
+    },
+    {
+        "ma_dinh_danh": "TV043",
+        "ho_ten": "Phạm Văn Nam",
+        "email": "nam.pham043@huit.edu.vn",
+        "sdt": "0836559043",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 28
+    },
+    {
+        "ma_dinh_danh": "TV044",
+        "ho_ten": "Vũ Minh Hân",
+        "email": "han.vu044@huit.edu.vn",
+        "sdt": "0358350044",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 32
+    },
+    {
+        "ma_dinh_danh": "TV045",
+        "ho_ten": "Ngô Minh Khang",
+        "email": "khang.ngo045@huit.edu.vn",
+        "sdt": "0325092045",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 24
+    },
+    {
+        "ma_dinh_danh": "TV046",
+        "ho_ten": "Dương Bảo Dung",
+        "email": "dung.duong046@huit.edu.vn",
+        "sdt": "0909856046",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 16
+    },
+    {
+        "ma_dinh_danh": "TV047",
+        "ho_ten": "Lê Quốc Hải",
+        "email": "hai.le047@huit.edu.vn",
+        "sdt": "0988956047",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 76
+    },
+    {
+        "ma_dinh_danh": "TV048",
+        "ho_ten": "Phan Phương Uyên",
+        "email": "uyen.phan048@huit.edu.vn",
+        "sdt": "0903697048",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 63
+    },
+    {
+        "ma_dinh_danh": "TV049",
+        "ho_ten": "Nguyễn Hữu Khang",
+        "email": "khang.nguyen049@huit.edu.vn",
+        "sdt": "0325673049",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 69
+    },
+    {
+        "ma_dinh_danh": "TV050",
+        "ho_ten": "Trịnh Thùy Giang",
+        "email": "giang.trinh050@huit.edu.vn",
+        "sdt": "0945861050",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 42
+    },
+    {
+        "ma_dinh_danh": "TV051",
+        "ho_ten": "Trần Tuấn Vinh",
+        "email": "vinh.tran051@huit.edu.vn",
+        "sdt": "0351998051",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 55
+    },
+    {
+        "ma_dinh_danh": "TV052",
+        "ho_ten": "Trần Thị Nhi",
+        "email": "nhi.tran052@huit.edu.vn",
+        "sdt": "0329238052",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 82
+    },
+    {
+        "ma_dinh_danh": "TV053",
+        "ho_ten": "Huỳnh Văn Phúc",
+        "email": "phuc.huynh053@huit.edu.vn",
+        "sdt": "0914044053",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 23
+    },
+    {
+        "ma_dinh_danh": "TV054",
+        "ho_ten": "Tạ Ngọc Phương",
+        "email": "phuong.ta054@huit.edu.vn",
+        "sdt": "0947615054",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 30
+    },
+    {
+        "ma_dinh_danh": "TV055",
+        "ho_ten": "Đoàn Quốc Sơn",
+        "email": "son.doan055@huit.edu.vn",
+        "sdt": "0701651055",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 94
+    },
+    {
+        "ma_dinh_danh": "TV056",
+        "ho_ten": "Lê Phương Phương",
+        "email": "phuong.le056@huit.edu.vn",
+        "sdt": "0709565056",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 55
+    },
+    {
+        "ma_dinh_danh": "TV057",
+        "ho_ten": "Võ Quốc Trung",
+        "email": "trung.vo057@huit.edu.vn",
+        "sdt": "0836147057",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 45
+    },
+    {
+        "ma_dinh_danh": "TV058",
+        "ho_ten": "Võ Phương Giang",
+        "email": "giang.vo058@huit.edu.vn",
+        "sdt": "0795915058",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 73
+    },
+    {
+        "ma_dinh_danh": "TV059",
+        "ho_ten": "Bùi Hoàng An",
+        "email": "an.bui059@huit.edu.vn",
+        "sdt": "0322638059",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 24
+    },
+    {
+        "ma_dinh_danh": "TV060",
+        "ho_ten": "Trịnh Minh Ngân",
+        "email": "ngan.trinh060@huit.edu.vn",
+        "sdt": "0963170060",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 59
+    },
+    {
+        "ma_dinh_danh": "TV061",
+        "ho_ten": "Lê Quốc Minh",
+        "email": "minh.le061@huit.edu.vn",
+        "sdt": "0963584061",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 71
+    },
+    {
+        "ma_dinh_danh": "TV062",
+        "ho_ten": "Trịnh Thu Nhung",
+        "email": "nhung.trinh062@huit.edu.vn",
+        "sdt": "0799666062",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 16
+    },
+    {
+        "ma_dinh_danh": "TV063",
+        "ho_ten": "Trịnh Gia Trung",
+        "email": "trung.trinh063@huit.edu.vn",
+        "sdt": "0913200063",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 48
+    },
+    {
+        "ma_dinh_danh": "TV064",
+        "ho_ten": "Phạm Ngọc Tâm",
+        "email": "tam.pham064@huit.edu.vn",
+        "sdt": "0353546064",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 49
+    },
+    {
+        "ma_dinh_danh": "TV065",
+        "ho_ten": "Đặng Tuấn Hiếu",
+        "email": "hieu.dang065@huit.edu.vn",
+        "sdt": "0836617065",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 41
+    },
+    {
+        "ma_dinh_danh": "TV066",
+        "ho_ten": "Võ Bảo My",
+        "email": "my.vo066@huit.edu.vn",
+        "sdt": "0961832066",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 26
+    },
+    {
+        "ma_dinh_danh": "TV067",
+        "ho_ten": "Ngô Gia Bình",
+        "email": "binh.ngo067@huit.edu.vn",
+        "sdt": "0906464067",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 31
+    },
+    {
+        "ma_dinh_danh": "TV068",
+        "ho_ten": "Võ Thanh Tâm",
+        "email": "tam.vo068@huit.edu.vn",
+        "sdt": "0328007068",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 86
+    },
+    {
+        "ma_dinh_danh": "TV069",
+        "ho_ten": "Nguyễn Hoàng Cường",
+        "email": "cuong.nguyen069@huit.edu.vn",
+        "sdt": "0833442069",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 84
+    },
+    {
+        "ma_dinh_danh": "TV070",
+        "ho_ten": "Trần Khánh Nhi",
+        "email": "nhi.tran070@huit.edu.vn",
+        "sdt": "0353426070",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 70
+    },
+    {
+        "ma_dinh_danh": "TV071",
+        "ho_ten": "Hoàng Văn Khoa",
+        "email": "khoa.hoang071@huit.edu.vn",
+        "sdt": "0971653071",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 60
+    },
+    {
+        "ma_dinh_danh": "TV072",
+        "ho_ten": "Phan Minh Phương",
+        "email": "phuong.phan072@huit.edu.vn",
+        "sdt": "0916794072",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 86
+    },
+    {
+        "ma_dinh_danh": "TV073",
+        "ho_ten": "Ngô Tuấn Vinh",
+        "email": "vinh.ngo073@huit.edu.vn",
+        "sdt": "0934878073",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 35
+    },
+    {
+        "ma_dinh_danh": "TV074",
+        "ho_ten": "Huỳnh Phương Anh",
+        "email": "anh.huynh074@huit.edu.vn",
+        "sdt": "0936442074",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 67
+    },
+    {
+        "ma_dinh_danh": "TV075",
+        "ho_ten": "Vũ Gia Hải",
+        "email": "hai.vu075@huit.edu.vn",
+        "sdt": "0832771075",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 63
+    },
+    {
+        "ma_dinh_danh": "TV076",
+        "ho_ten": "Trần Thùy Hiền",
+        "email": "hien.tran076@huit.edu.vn",
+        "sdt": "0948541076",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 59
+    },
+    {
+        "ma_dinh_danh": "TV077",
+        "ho_ten": "Đặng Quốc Huy",
+        "email": "huy.dang077@huit.edu.vn",
+        "sdt": "0904164077",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 66
+    },
+    {
+        "ma_dinh_danh": "TV078",
+        "ho_ten": "Bùi Thu Trinh",
+        "email": "trinh.bui078@huit.edu.vn",
+        "sdt": "0915573078",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 59
+    },
+    {
+        "ma_dinh_danh": "TV079",
+        "ho_ten": "Đinh Hữu Trung",
+        "email": "trung.dinh079@huit.edu.vn",
+        "sdt": "0356425079",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 18
+    },
+    {
+        "ma_dinh_danh": "TV080",
+        "ho_ten": "Phạm Thu Hà",
+        "email": "ha.pham080@huit.edu.vn",
+        "sdt": "0705349080",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 19
+    },
+    {
+        "ma_dinh_danh": "TV081",
+        "ho_ten": "Phạm Tuấn Nghĩa",
+        "email": "nghia.pham081@huit.edu.vn",
+        "sdt": "0976139081",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 70
+    },
+    {
+        "ma_dinh_danh": "TV082",
+        "ho_ten": "Tạ Bảo Dung",
+        "email": "dung.ta082@huit.edu.vn",
+        "sdt": "0984114082",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 47
+    },
+    {
+        "ma_dinh_danh": "TV083",
+        "ho_ten": "Trần Hữu An",
+        "email": "an.tran083@huit.edu.vn",
+        "sdt": "0359821083",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 100
+    },
+    {
+        "ma_dinh_danh": "TV084",
+        "ho_ten": "Phan Khánh Ly",
+        "email": "ly.phan084@huit.edu.vn",
+        "sdt": "0916409084",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 94
+    },
+    {
+        "ma_dinh_danh": "TV085",
+        "ho_ten": "Bùi Hoàng Vinh",
+        "email": "vinh.bui085@huit.edu.vn",
+        "sdt": "0969308085",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 54
+    },
+    {
+        "ma_dinh_danh": "TV086",
+        "ho_ten": "Ngô Khánh Loan",
+        "email": "loan.ngo086@huit.edu.vn",
+        "sdt": "0835844086",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 85
+    },
+    {
+        "ma_dinh_danh": "TV087",
+        "ho_ten": "Hoàng Quốc Nghĩa",
+        "email": "nghia.hoang087@huit.edu.vn",
+        "sdt": "0797211087",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 37
+    },
+    {
+        "ma_dinh_danh": "TV088",
+        "ho_ten": "Tạ Quỳnh Hương",
+        "email": "huong.ta088@huit.edu.vn",
+        "sdt": "0989977088",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 15
+    },
+    {
+        "ma_dinh_danh": "TV089",
+        "ho_ten": "Đặng Gia Hiếu",
+        "email": "hieu.dang089@huit.edu.vn",
+        "sdt": "0986279089",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 74
+    },
+    {
+        "ma_dinh_danh": "TV090",
+        "ho_ten": "Dương Thùy Phương",
+        "email": "phuong.duong090@huit.edu.vn",
+        "sdt": "0949375090",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 75
+    },
+    {
+        "ma_dinh_danh": "TV091",
+        "ho_ten": "Huỳnh Hoàng Khoa",
+        "email": "khoa.huynh091@huit.edu.vn",
+        "sdt": "0356491091",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 26
+    },
+    {
+        "ma_dinh_danh": "TV092",
+        "ho_ten": "Vũ Thu Hiền",
+        "email": "hien.vu092@huit.edu.vn",
+        "sdt": "0943414092",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 18
+    },
+    {
+        "ma_dinh_danh": "TV093",
+        "ho_ten": "Trần Quốc Phong",
+        "email": "phong.tran093@huit.edu.vn",
+        "sdt": "0702193093",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 73
+    },
+    {
+        "ma_dinh_danh": "TV094",
+        "ho_ten": "Ngô Quỳnh Hân",
+        "email": "han.ngo094@huit.edu.vn",
+        "sdt": "0837291094",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 78
+    },
+    {
+        "ma_dinh_danh": "TV095",
+        "ho_ten": "Hồ Quốc Đạt",
+        "email": "dat.ho095@huit.edu.vn",
+        "sdt": "0791090095",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 28
+    },
+    {
+        "ma_dinh_danh": "TV096",
+        "ho_ten": "Ngô Minh Hà",
+        "email": "ha.ngo096@huit.edu.vn",
+        "sdt": "0839486096",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 74
+    },
+    {
+        "ma_dinh_danh": "TV097",
+        "ho_ten": "Trần Thanh Huy",
+        "email": "huy.tran097@huit.edu.vn",
+        "sdt": "0918478097",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 32
+    },
+    {
+        "ma_dinh_danh": "TV098",
+        "ho_ten": "Dương Bảo Ngọc",
+        "email": "ngoc.duong098@huit.edu.vn",
+        "sdt": "0706198098",
+        "ban": "Ban Sự Kiện",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 71
+    },
+    {
+        "ma_dinh_danh": "TV099",
+        "ho_ten": "Tạ Thanh Nghĩa",
+        "email": "nghia.ta099@huit.edu.vn",
+        "sdt": "0358305099",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 35
+    },
+    {
+        "ma_dinh_danh": "TV100",
+        "ho_ten": "Lý Thùy Hoa",
+        "email": "hoa.ly100@huit.edu.vn",
+        "sdt": "0945543100",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 81
     }
 ]
