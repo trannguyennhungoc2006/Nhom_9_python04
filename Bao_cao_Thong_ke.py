@@ -1,11 +1,13 @@
 import csv
-import sys
+import json
 import random
+import sys
 import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
-from ban_va_quyen import LuuTruJSON, DANH_SACH_BAN
-from thanh_vien import ThanhVien
-from su_kien import SuKien, DangKySuKien
+from tkinter import filedialog, messagebox, ttk
+
+from ban_va_quyen import DANH_SACH_BAN, LuuTruJSON
+from su_kien import DangKySuKien, SuKien
+from thanh_vien import QuanLyThanhVien, ThanhVien
 
 
 class ThongKeHoatDong:
@@ -20,113 +22,185 @@ class ThongKeHoatDong:
         dem = {}
         for dk in self.ql_sk.ds_dk:
             dem[dk.ma_sk] = dem.get(dk.ma_sk, 0) + 1
-        ket_qua = []
-        for sk in self.ql_sk.ds_sk:
-            ket_qua.append((sk.ten_sk, dem.get(sk.ma_sk, 0)))
+        ket_qua = [(sk.ten_sk, dem.get(sk.ma_sk, 0)) for sk in self.ql_sk.ds_sk]
         return sorted(ket_qua, key=lambda x: x[1], reverse=True)[:top_n]
 
     def xuat_bao_cao_csv(self, duong_dan):
         try:
             with open(duong_dan, "w", newline="", encoding="utf-8-sig") as f:
                 writer = csv.writer(f)
-                writer.writerow(["Mã TV", "Họ tên", "Ban", "Chức vụ", "Điểm hoạt động"])
+                writer.writerow(["Mã TV", "Họ tên", "Email", "SĐT", "Ban", "Chức vụ", "Điểm HĐ"])
                 for tv in self.ql_tv.ds_tv:
-                    writer.writerow([tv.ma_dinh_danh, tv.ho_ten, tv.ban, tv.chuc_vu, tv.diem_hoat_dong])
+                    writer.writerow([tv.ma_dinh_danh, tv.ho_ten, tv.email, tv.sdt, tv.ban, tv.chuc_vu, tv.diem_hoat_dong])
             return True, "Xuất báo cáo CSV thành công!"
         except OSError as e:
-            return False, f"Lỗi xuất CSV: {e}"
+            return False, f"Lỗi ghi file CSV: {e}"
 
-    def sinh_du_lieu_mau(self):
-        ho = ["Nguyễn", "Trần", "Lê", "Phạm", "Huỳnh", "Vũ"]
-        dem = ["Văn", "Thị", "Hoàng", "Minh", "Đăng", "Như"]
-        ten = ["An", "Bình", "Khoa", "Ngọc", "Phúc", "Thư", "Linh", "Nam"]
+    def nhap_du_lieu_tu_file(self, duong_dan):
+        them_moi = 0
+        bo_qua = 0
+        ban_ghi_tho = []
 
-        # Sinh 8 thành viên mẫu nếu chưa có
-        for i in range(1, 9):
+        try:
+            if duong_dan.lower().endswith(".csv"):
+                with open(duong_dan, "r", encoding="utf-8-sig", newline="") as f:
+                    reader = csv.reader(f)
+                    for idx, row in enumerate(reader):
+                        if not row or len(row) < 4:
+                            continue
+                        if idx == 0 and row[0].strip().lower() in ("mã tv", "ma_tv", "ma_dinh_danh", "mã"):
+                            continue
+                        ban_ghi_tho.append({
+                            "ma": row[0].strip().upper(),
+                            "ten": row[1].strip(),
+                            "email": row[2].strip(),
+                            "sdt": row[3].strip(),
+                            "ban": row[4].strip() if len(row) > 4 else "",
+                            "chuc_vu": row[5].strip() if len(row) > 5 else "Thành viên",
+                            "diem": row[6].strip() if len(row) > 6 else 0,
+                        })
+            elif duong_dan.lower().endswith(".json"):
+                with open(duong_dan, "r", encoding="utf-8-sig") as f:
+                    ds = json.load(f)
+                if not isinstance(ds, list):
+                    return False, "File JSON phải chứa danh sách (list) thành viên!"
+                for item in ds:
+                    if not isinstance(item, dict):
+                        bo_qua += 1
+                        continue
+                    ban_ghi_tho.append({
+                        "ma": str(item.get("ma_dinh_danh") or item.get("ma_tv") or "").strip().upper(),
+                        "ten": str(item.get("ho_ten") or "").strip(),
+                        "email": str(item.get("email") or "").strip(),
+                        "sdt": str(item.get("sdt") or "").strip(),
+                        "ban": str(item.get("ban") or "").strip(),
+                        "chuc_vu": str(item.get("chuc_vu") or "Thành viên").strip(),
+                        "diem": item.get("diem_hoat_dong", 0),
+                    })
+            else:
+                return False, "Chỉ hỗ trợ định dạng file .csv hoặc .json!"
+        except (OSError, json.JSONDecodeError, csv.Error) as e:
+            return False, f"Lỗi đọc file dữ liệu: {e}"
+
+        for bg in ban_ghi_tho:
+            ok, _ = QuanLyThanhVien.kiem_tra_hop_le(bg["ma"], bg["ten"], bg["email"], bg["sdt"])
+            if not ok or self.ql_tv.tim_theo_ma(bg["ma"]):
+                bo_qua += 1
+                continue
+
+            ban = bg["ban"] if bg["ban"] in DANH_SACH_BAN else DANH_SACH_BAN[0]
+            chuc_vu = bg["chuc_vu"] if bg["chuc_vu"] else "Thành viên"
+            try:
+                diem = max(0, int(bg["diem"]))
+            except (ValueError, TypeError):
+                diem = 0
+
+            self.ql_tv.ds_tv.append(ThanhVien(bg["ma"], bg["ten"], bg["email"], bg["sdt"], ban, chuc_vu, diem))
+            them_moi += 1
+
+        if them_moi > 0:
+            self.ql_tv.luu_du_lieu()
+        return True, f"Đã nạp {them_moi} thành viên mới (bỏ qua {bo_qua} dòng trùng mã hoặc sai định dạng)."
+
+    
+    def sinh_du_lieu_mau(self, so_luong=30):
+        ho = ["Nguyễn", "Trần", "Lê", "Phạm", "Vũ", "Huỳnh", "Đặng", "Bùi", "Đỗ", "Hồ"]
+        dem = ["Văn", "Thị", "Hoàng", "Minh", "Ngọc", "Thanh", "Quốc", "Anh"]
+        ten = ["An", "Bình", "Khoa", "Ngọc", "Phúc", "Thư", "Linh", "Nam", "Huy", "Trang", "Vy", "Đạt"]
+        chuc_vu_mau = ["Thành viên", "Thành viên", "Thành viên", "Trưởng ban"]
+
+        for i in range(1, so_luong + 1):
             ma = f"TV{i:03d}"
             if not self.ql_tv.tim_theo_ma(ma):
-                ho_ten = f"{random.choice(ho)} {random.choice(dem)} {random.choice(ten)}"
-                tv = ThanhVien(
-                    ma, ho_ten, f"sv{i}@huit.edu.vn", f"09012345{i:02d}",
-                    random.choice(DANH_SACH_BAN), "Thành viên", random.randint(10, 95)
+                ht = f"{random.choice(ho)} {random.choice(dem)} {random.choice(ten)}"
+                self.ql_tv.ds_tv.append(
+                    ThanhVien(
+                        ma,
+                        ht,
+                        f"sv{i:02d}@huit.edu.vn",
+                        f"09012345{i:02d}",
+                        random.choice(DANH_SACH_BAN),
+                        random.choice(chuc_vu_mau),
+                        random.randint(10, 100),
+                    )
                 )
-                self.ql_tv.ds_tv.append(tv)
-        self.ql_tv.luu_du_lieu()
 
-        # Sinh 4 sự kiện mẫu
-        ten_sk_mau = ["Workshop Python", "Hội trại Tân SV", "Giải chạy bộ", "Talkshow AI"]
-        for i, t_sk in enumerate(ten_sk_mau, start=1):
-            ma_sk = f"SK{i:02d}"
-            if not self.ql_sk.tim_sk(ma_sk):
-                self.ql_sk.ds_sk.append(SuKien(ma_sk, t_sk, f"2026-12-{10+i}", f"Hội trường {i}", 15))
-                # Sinh lượt đăng ký ngẫu nhiên
-                for tv in random.sample(self.ql_tv.ds_tv, k=min(len(self.ql_tv.ds_tv), random.randint(2, 6))):
-                    self.ql_sk.ds_dk.append(DangKySuKien(ma_sk, tv.ma_dinh_danh, random.choice([True, False])))
+        sk_mau = [
+            ("SK01", "Workshop Python", "20/12/2026", "Hội trường A", 15),
+            ("SK02", "Hackathon HUIT", "25/12/2026", "Phòng Lab 302", 20),
+            ("SK03", "Giao lưu Tân SV", "02/01/2027", "Sân trường", 10),
+            ("SK04", "Seminar AI", "10/01/2027", "Hội trường B", 15),
+            ("SK05", "Teambuilding CLB", "18/01/2027", "Công viên Đầm Sen", 25),
+        ]
+        for ma, ten_sk, ngay, dd, diem in sk_mau:
+            if not self.ql_sk.tim_sk(ma):
+                self.ql_sk.ds_sk.append(SuKien(ma, ten_sk, ngay, dd, diem))
+
+        if self.ql_tv.ds_tv:
+            for sk in self.ql_sk.ds_sk:
+                so_ng = random.randint(8, min(22, len(self.ql_tv.ds_tv)))
+                for tv in random.sample(self.ql_tv.ds_tv, so_ng):
+                    if not any(d.ma_sk == sk.ma_sk and d.ma_tv == tv.ma_dinh_danh for d in self.ql_sk.ds_dk):
+                        self.ql_sk.ds_dk.append(DangKySuKien(sk.ma_sk, tv.ma_dinh_danh, random.choice([True, False])))
+
+        self.ql_tv.luu_du_lieu()
         self.ql_sk.luu_du_lieu()
 
 
-class TabThongKe(ttk.Frame):
-    def __init__(self, parent, ql_tv, ql_sk, callback_refresh_all):
-        super().__init__(parent, padding=10)
-        self.tk_hd = ThongKeHoatDong(ql_tv, ql_sk)
+def ve_bieu_do_cot_canvas(canvas, tieu_de, du_lieu, mau):
+    canvas.delete("all")
+    canvas.create_text(440, 28, text=tieu_de, font=("Arial", 13, "bold"), fill="#1B365D")
+    if not du_lieu:
+        canvas.create_text(440, 190, text="Chưa có dữ liệu để thống kê", font=("Arial", 11, "italic"), fill="gray")
+        return
+
+    max_val = max(v for _, v in du_lieu) or 1
+    base_y, max_h = 310, 220
+    canvas.create_line(70, base_y, 820, base_y, width=2)
+
+    step = 700 // len(du_lieu)
+    for idx, (nhan, val) in enumerate(du_lieu):
+        x0 = 100 + idx * step
+        bar_h = (val / max_val) * max_h
+        canvas.create_rectangle(x0, base_y - bar_h, x0 + 68, base_y, fill=mau, outline="#1B365D")
+        canvas.create_text(x0 + 34, base_y - bar_h - 12, text=str(val), font=("Arial", 10, "bold"))
+        canvas.create_text(x0 + 34, base_y + 18, text=nhan[:14], font=("Arial", 9))
+
+
+class TabThongKeAdmin(ttk.Frame):
+    def __init__(self, master, tk_hd, callback_refresh_all):
+        super().__init__(master, padding=10)
+        self.tk_hd = tk_hd
         self.callback_refresh_all = callback_refresh_all
-        self.tao_giao_dien()
 
-    def tao_giao_dien(self):
-        frm_top = ttk.Frame(self)
-        frm_top.pack(fill=tk.X, pady=(0, 10))
+        frm_btn = ttk.Frame(self)
+        frm_btn.pack(fill="x", pady=(0, 8))
+        ttk.Button(frm_btn, text="Biểu đồ TV tích cực", command=self.ve_tv).pack(side="left", padx=4)
+        ttk.Button(frm_btn, text="Biểu đồ SK đông người", command=self.ve_sk).pack(side="left", padx=4)
+        ttk.Button(frm_btn, text="Sinh dữ liệu mẫu (Random)", command=self.sinh_mau).pack(side="left", padx=4)
+        ttk.Button(frm_btn, text="Xuất báo cáo CSV", command=self.xuat_csv).pack(side="right", padx=4)
+        ttk.Button(frm_btn, text="Xuất JSON tổng hợp", command=self.xuat_json).pack(side="right", padx=4)
+        ttk.Button(frm_btn, text="Nhập dữ liệu (CSV/JSON)", command=self.nhap_du_lieu).pack(side="left", padx=4)
 
-        ttk.Button(frm_top, text="Vẽ biểu đồ TV tích cực", command=self.ve_bieu_do_tv).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frm_top, text="Vẽ biểu đồ SK đông người", command=self.ve_bieu_do_sk).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frm_top, text="Sinh dữ liệu mẫu (Random)", command=self.sinh_mau).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frm_top, text="Xuất báo cáo CSV", command=self.xuat_csv).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frm_top, text="Xuất JSON tổng hợp", command=self.xuat_json).pack(side=tk.LEFT, padx=4)
+        self.canvas = tk.Canvas(self, bg="white", height=360, bd=1, relief="solid")
+        self.canvas.pack(fill="both", expand=True)
 
-        self.canvas = tk.Canvas(self, bg="white", height=380, bd=1, relief=tk.SUNKEN)
-        self.canvas.pack(fill=tk.BOTH, expand=True, pady=5)
+        env_info = f"Python {sys.version.split()[0]} | Hệ điều hành: {sys.platform}"
+        ttk.Label(self, text=env_info, font=("Arial", 9, "italic"), foreground="gray").pack(anchor="e", pady=(4, 0))
 
-        thong_tin_sys = f"Môi trường: Python {sys.version.split()[0]} | Nền tảng: {sys.platform}"
-        ttk.Label(self, text=thong_tin_sys, font=("Arial", 8, "italic")).pack(anchor=tk.E)
+    def ve_tv(self):
+        data = [(tv.ho_ten, tv.diem_hoat_dong) for tv in self.tk_hd.top_thanh_vien_tich_cuc()]
+        ve_bieu_do_cot_canvas(self.canvas, "TOP 5 THÀNH VIÊN TÍCH CỰC (ĐIỂM HOẠT ĐỘNG)", data, "#2E86C1")
 
-    def ve_bieu_do_cot(self, tieu_de, du_lieu, mau="#3498DB"):
-        self.canvas.delete("all")
-        w, h = 880, 360
-        self.canvas.create_text(w // 2, 22, text=tieu_de, font=("Arial", 13, "bold"), fill="#2C3E50")
-
-        if not du_lieu:
-            self.canvas.create_text(w // 2, h // 2, text="Chưa có dữ liệu để thống kê.", font=("Arial", 11))
-            return
-
-        max_val = max(v for _, v in du_lieu) or 1
-        bar_w = 80
-        gap = 55
-        start_x = 90
-        base_y = 310
-        max_bar_h = 220
-
-        self.canvas.create_line(60, base_y, w - 40, base_y, width=2)
-        for idx, (nhan, gia_tri) in enumerate(du_lieu):
-            x0 = start_x + idx * (bar_w + gap)
-            bar_h = (gia_tri / max_val) * max_bar_h
-            y0 = base_y - bar_h
-            self.canvas.create_rectangle(x0, y0, x0 + bar_w, base_y, fill=mau, outline="#1B4F72")
-            self.canvas.create_text(x0 + bar_w // 2, y0 - 12, text=str(gia_tri), font=("Arial", 10, "bold"))
-            self.canvas.create_text(x0 + bar_w // 2, base_y + 18, text=nhan[:14], font=("Arial", 9))
-
-    def ve_bieu_do_tv(self):
-        top_tv = self.tk_hd.top_thanh_vien_tich_cuc(5)
-        du_lieu = [(tv.ho_ten.split()[-1] + f" ({tv.ma_dinh_danh})", tv.diem_hoat_dong) for tv in top_tv]
-        self.ve_bieu_do_cot("TOP 5 THÀNH VIÊN TÍCH CỰC (THEO ĐIỂM HOẠT ĐỘNG)", du_lieu, "#2E86C1")
-
-    def ve_bieu_do_sk(self):
-        top_sk = self.tk_hd.top_su_kien_dong_nguoi(5)
-        self.ve_bieu_do_cot("TOP 5 SỰ KIỆN ĐÔNG NGƯỜI THAM GIA", top_sk, "#27AE60")
+    def ve_sk(self):
+        data = self.tk_hd.top_su_kien_dong_nguoi()
+        ve_bieu_do_cot_canvas(self.canvas, "TOP 5 SỰ KIỆN ĐÔNG NGƯỜI THAM GIA", data, "#27AE60")
 
     def sinh_mau(self):
-        self.tk_hd.sinh_du_lieu_mau()
+        self.tk_hd.sinh_du_lieu_mau(30)
         self.callback_refresh_all()
-        self.ve_bieu_do_tv()
-        messagebox.showinfo("Thành công", "Đã sinh dữ liệu mẫu ngẫu nhiên thành công!")
+        self.ve_tv()
+        messagebox.showinfo("Thành công", "Đã sinh dữ liệu mẫu và đồng bộ toàn bộ các Tab!")
 
     def xuat_csv(self):
         path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV files", "*.csv")])
@@ -140,9 +214,46 @@ class TabThongKe(ttk.Frame):
             tong_hop = {
                 "tong_thanh_vien": len(self.tk_hd.ql_tv.ds_tv),
                 "tong_su_kien": len(self.tk_hd.ql_sk.ds_sk),
-                "top_thanh_vien": [tv.to_dict() for tv in self.tk_hd.top_thanh_vien_tich_cuc(5)]
+                "top_thanh_vien": [tv.to_dict() for tv in self.tk_hd.top_thanh_vien_tich_cuc()],
             }
             if LuuTruJSON.ghi_file(path, tong_hop):
-                messagebox.showinfo("Xuất JSON", "Đã xuất báo cáo JSON tổng hợp thành công!")
+                messagebox.showinfo("Xuất JSON", "Đã xuất báo cáo tổng hợp JSON thành công!")
+    def nhap_du_lieu(self):
+        path = filedialog.askopenfilename(
+            title="Chọn file danh sách thành viên",
+            filetypes=[("CSV hoặc JSON", "*.csv *.json"), ("CSV files", "*.csv"), ("JSON files", "*.json")],
+        )
+        if not path:
+            return
+        ok, msg = self.tk_hd.nhap_du_lieu_tu_file(path)
+        if ok:
+            self.callback_refresh_all()
+            self.ve_tv()
+            messagebox.showinfo("Nạp dữ liệu", msg)
+        else:
+            messagebox.showerror("Lỗi nạp dữ liệu", msg)
+            
 
 
+class TabThongKeSinhVien(ttk.Frame):
+    """Giao diện chỉ xem biểu đồ xếp hạng dành riêng cho Sinh viên."""
+    def __init__(self, master, tk_hd):
+        super().__init__(master, padding=10)
+        self.tk_hd = tk_hd
+
+        frm_btn = ttk.Frame(self)
+        frm_btn.pack(fill="x", pady=(0, 8))
+        ttk.Button(frm_btn, text="Xem Top 5 Thành viên tích cực", command=self.ve_tv).pack(side="left", padx=4)
+        ttk.Button(frm_btn, text="Xem Top 5 Sự kiện đông người", command=self.ve_sk).pack(side="left", padx=4)
+
+        self.canvas = tk.Canvas(self, bg="white", height=380, bd=1, relief="solid")
+        self.canvas.pack(fill="both", expand=True)
+        self.ve_tv()
+
+    def ve_tv(self):
+        data = [(tv.ho_ten, tv.diem_hoat_dong) for tv in self.tk_hd.top_thanh_vien_tich_cuc()]
+        ve_bieu_do_cot_canvas(self.canvas, "BẢNG XẾP HẠNG TOP 5 THÀNH VIÊN TÍCH CỰC", data, "#1E8449")
+
+    def ve_sk(self):
+        data = self.tk_hd.top_su_kien_dong_nguoi()
+        ve_bieu_do_cot_canvas(self.canvas, "TOP 5 SỰ KIỆN THU HÚT NHẤT CLB", data, "#2874A6")
