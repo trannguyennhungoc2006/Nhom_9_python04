@@ -14,6 +14,7 @@ FILE_SU_KIEN = os.path.join(THU_MUC_DATA, "su_kien.json")
 FILE_DANG_KY = os.path.join(THU_MUC_DATA, "dang_ky.json")
 FILE_HOI_PHI = os.path.join(THU_MUC_DATA, "hoi_phi.json")
 FILE_TIN_TUC = os.path.join(THU_MUC_DATA, "tin_tuc_api.json")
+FILE_BAN = os.path.join(THU_MUC_DATA, "ban.json")
 
 DANH_SACH_BAN = ["Ban Chuyên Môn", "Ban Sự Kiện", "Ban Truyền Thông", "Ban Hậu Cần"]
 
@@ -94,6 +95,71 @@ class BanPhuTrach:
     def __init__(self, ten_ban, mo_ta=""):
         self.ten_ban = ten_ban
         self.mo_ta = mo_ta
+
+    def to_dict(self):
+        return {"ten_ban": self.ten_ban, "mo_ta": self.mo_ta}
+
+    @classmethod
+    def from_dict(cls, d):
+        return cls(d["ten_ban"], d.get("mo_ta", ""))
+
+
+class QuanLyBan:
+    def __init__(self):
+        du_lieu = LuuTruJSON.doc_file(FILE_BAN, [])
+        self.ds_ban = [BanPhuTrach.from_dict(x) for x in du_lieu]
+        if not self.ds_ban:
+            self.ds_ban = [BanPhuTrach(ten) for ten in DANH_SACH_BAN]
+            self.luu_du_lieu()
+        DANH_SACH_BAN[:] = [ban.ten_ban for ban in self.ds_ban]
+
+    def luu_du_lieu(self):
+        ok = LuuTruJSON.ghi_file(FILE_BAN, [ban.to_dict() for ban in self.ds_ban])
+        if ok:
+            DANH_SACH_BAN[:] = [ban.ten_ban for ban in self.ds_ban]
+        return ok
+
+    def tim_theo_ten(self, ten_ban):
+        for ban in self.ds_ban:
+            if ban.ten_ban == ten_ban:
+                return ban
+        return None
+
+    def them(self, ban):
+        if self.tim_theo_ten(ban.ten_ban):
+            return False, "Tên ban đã tồn tại!"
+        self.ds_ban.append(ban)
+        if self.luu_du_lieu():
+            return True, "Thêm ban thành công!"
+        self.ds_ban.pop()
+        return False, "Không thể lưu danh sách ban!"
+
+    def cap_nhat(self, ten_cu, ten_moi, mo_ta):
+        ban = self.tim_theo_ten(ten_cu)
+        if not ban:
+            return False, "Không tìm thấy ban cần sửa!"
+        if ten_moi != ten_cu and self.tim_theo_ten(ten_moi):
+            return False, "Tên ban mới đã tồn tại!"
+        ban_cu = ban.ten_ban, ban.mo_ta
+        ban.ten_ban, ban.mo_ta = ten_moi, mo_ta
+        if self.luu_du_lieu():
+            return True, "Cập nhật ban thành công!"
+        ban.ten_ban, ban.mo_ta = ban_cu
+        self.luu_du_lieu()
+        return False, "Không thể lưu danh sách ban!"
+
+    def xoa(self, ten_ban):
+        ban = self.tim_theo_ten(ten_ban)
+        if not ban:
+            return False, "Không tìm thấy ban cần xóa!"
+        if len(self.ds_ban) <= 1:
+            return False, "Phải giữ ít nhất một ban!"
+        self.ds_ban.remove(ban)
+        if self.luu_du_lieu():
+            return True, "Xóa ban thành công!"
+        self.ds_ban.append(ban)
+        self.luu_du_lieu()
+        return False, "Không thể lưu danh sách ban!"
 
 
 class TaiKhoan:
@@ -206,6 +272,32 @@ class QuanLyHoiPhi:
     def xoa_phieu(self, ma_phieu):
         self.ds_hp = [p for p in self.ds_hp if p.ma_phieu != ma_phieu]
         self.luu_du_lieu()
+
+    def tim_phieu(self, ma_phieu):
+        for phieu in self.ds_hp:
+            if phieu.ma_phieu == ma_phieu:
+                return phieu
+        return None
+
+    def cap_nhat_phieu(self, ma_phieu, ma_tv, ten_tv, so_tien, trang_thai):
+        phieu = self.tim_phieu(ma_phieu)
+        if not phieu:
+            return False, "Không tìm thấy phiếu thu!"
+        phieu.ma_tv = ma_tv
+        phieu.ten_tv = ten_tv
+        phieu.so_tien = float(so_tien)
+        phieu.trang_thai = trang_thai
+        self.luu_du_lieu()
+        return True, "Cập nhật phiếu thu thành công!"
+
+    def tim_kiem(self, tu_khoa=""):
+        tu_khoa = tu_khoa.lower().strip()
+        return [
+            p for p in self.ds_hp
+            if tu_khoa in p.ma_phieu.lower()
+            or tu_khoa in p.ma_tv.lower()
+            or tu_khoa in p.ten_tv.lower()
+        ]
 
     def tong_da_thu(self):
         return sum(p.so_tien for p in self.ds_hp if p.trang_thai == "Đã đóng")
@@ -322,6 +414,98 @@ class CuaSoDangNhap(tk.Tk):
             messagebox.showwarning("Lỗi đăng ký", msg)
 
 
+class TabBanAdmin(ttk.Frame):
+    def __init__(self, master, ql_ban, callback_refresh_ban):
+        super().__init__(master, padding=10)
+        self.ql_ban = ql_ban
+        self.callback_refresh_ban = callback_refresh_ban
+
+        frm = ttk.LabelFrame(self, text="Quản lý Ban phụ trách", padding=8)
+        frm.pack(fill="x", pady=(0, 8))
+
+        ttk.Label(frm, text="Tên ban:").grid(row=0, column=0, sticky="w", padx=4, pady=3)
+        self.ent_ten = ttk.Entry(frm, width=28)
+        self.ent_ten.grid(row=0, column=1, padx=4)
+
+        ttk.Label(frm, text="Mô tả:").grid(row=1, column=0, sticky="w", padx=4, pady=3)
+        self.ent_mo_ta = ttk.Entry(frm, width=48)
+        self.ent_mo_ta.grid(row=1, column=1, columnspan=3, padx=4)
+
+        ttk.Button(frm, text="Thêm", command=self.them_ban).grid(row=0, column=2, padx=4)
+        ttk.Button(frm, text="Cập nhật", command=self.sua_ban).grid(row=0, column=3, padx=4)
+        ttk.Button(frm, text="Xóa", command=self.xoa_ban).grid(row=1, column=4, padx=4)
+
+        self.tree = ttk.Treeview(self, columns=("ten", "mo_ta"), show="headings", height=14)
+        self.tree.heading("ten", text="Tên ban")
+        self.tree.heading("mo_ta", text="Mô tả")
+        self.tree.column("ten", width=220, anchor="w")
+        self.tree.column("mo_ta", width=500, anchor="w")
+        self.tree.pack(fill="both", expand=True)
+        self.tree.bind("<<TreeviewSelect>>", self.chon_ban)
+        self.tai_du_lieu()
+
+    def tai_du_lieu(self):
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+        for ban in self.ql_ban.ds_ban:
+            self.tree.insert("", "end", values=(ban.ten_ban, ban.mo_ta))
+
+    def chon_ban(self, event):
+        sel = self.tree.selection()
+        if not sel:
+            return
+        ten, mo_ta = self.tree.item(sel[0])["values"]
+        self.ent_ten.delete(0, tk.END)
+        self.ent_ten.insert(0, ten)
+        self.ent_mo_ta.delete(0, tk.END)
+        self.ent_mo_ta.insert(0, mo_ta)
+
+    def them_ban(self):
+        ten = self.ent_ten.get().strip()
+        if not ten:
+            messagebox.showwarning("Thiếu dữ liệu", "Vui lòng nhập tên ban!")
+            return
+        ok, msg = self.ql_ban.them(BanPhuTrach(ten, self.ent_mo_ta.get().strip()))
+        if ok:
+            self.tai_du_lieu()
+            self.callback_refresh_ban()
+            messagebox.showinfo("Thành công", msg)
+        else:
+            messagebox.showerror("Lỗi", msg)
+
+    def sua_ban(self):
+        sel = self.tree.selection()
+        if not sel:
+            messagebox.showwarning("Chú ý", "Chọn ban cần cập nhật!")
+            return
+        ten_cu = self.tree.item(sel[0])["values"][0]
+        ten_moi = self.ent_ten.get().strip()
+        if not ten_moi:
+            messagebox.showwarning("Thiếu dữ liệu", "Tên ban không được để trống!")
+            return
+        ok, msg = self.ql_ban.cap_nhat(ten_cu, ten_moi, self.ent_mo_ta.get().strip())
+        if ok:
+            self.tai_du_lieu()
+            self.callback_refresh_ban()
+            messagebox.showinfo("Thành công", msg)
+        else:
+            messagebox.showerror("Lỗi", msg)
+
+    def xoa_ban(self):
+        sel = self.tree.selection()
+        if not sel:
+            return
+        ten = self.tree.item(sel[0])["values"][0]
+        if messagebox.askyesno("Xác nhận", f"Xóa ban {ten}?"):
+            ok, msg = self.ql_ban.xoa(ten)
+            if ok:
+                self.tai_du_lieu()
+                self.callback_refresh_ban()
+                messagebox.showinfo("Thành công", msg)
+            else:
+                messagebox.showerror("Lỗi", msg)
+
+
 class TabHoiPhiAdmin(ttk.Frame):
     def __init__(self, master, ql_hp, ql_tv):
         super().__init__(master, padding=10)
@@ -351,9 +535,17 @@ class TabHoiPhiAdmin(ttk.Frame):
         self.cbo_tt.current(0)
         self.cbo_tt.grid(row=0, column=7, padx=4)
 
+        frm_tim = ttk.Frame(frm)
+        frm_tim.grid(row=2, column=0, columnspan=8, sticky="w", pady=4)
+        ttk.Label(frm_tim, text="Tìm phiếu/Mã TV/Họ tên:").pack(side="left")
+        self.ent_tim = ttk.Entry(frm_tim, width=28)
+        self.ent_tim.pack(side="left", padx=4)
+        self.ent_tim.bind("<KeyRelease>", lambda e: self.tai_du_lieu())
+
         frm_btn = ttk.Frame(frm)
         frm_btn.grid(row=1, column=0, columnspan=8, pady=6, sticky="w")
         ttk.Button(frm_btn, text="Thêm phiếu thu", command=self.them_phieu).pack(side="left", padx=4)
+        ttk.Button(frm_btn, text="Cập nhật phiếu", command=self.sua_phieu).pack(side="left", padx=4)
         ttk.Button(frm_btn, text="Xóa phiếu chọn", command=self.xoa_phieu).pack(side="left", padx=4)
         self.lbl_tong = ttk.Label(frm_btn, text="Tổng đã thu: 0 VNĐ", font=("Arial", 10, "bold"), foreground="#1E8449")
         self.lbl_tong.pack(side="left", padx=20)
@@ -365,13 +557,27 @@ class TabHoiPhiAdmin(ttk.Frame):
             self.tree.heading(c, text=h)
             self.tree.column(c, width=130, anchor="center")
         self.tree.pack(fill="both", expand=True)
+        self.tree.bind("<<TreeviewSelect>>", self.chon_phieu)
 
     def tai_du_lieu(self):
         for i in self.tree.get_children():
             self.tree.delete(i)
-        for p in self.ql_hp.ds_hp:
+        for p in self.ql_hp.tim_kiem(self.ent_tim.get()):
             self.tree.insert("", "end", values=(p.ma_phieu, p.ma_tv, p.ten_tv, f"{p.so_tien:,.0f}", p.ngay_thu, p.trang_thai))
         self.lbl_tong.config(text=f"Tổng đã thu: {self.ql_hp.tong_da_thu():,.0f} VNĐ")
+
+    def chon_phieu(self, event):
+        sel = self.tree.selection()
+        if not sel:
+            return
+        ma, ma_tv, _, so_tien, _, trang_thai = self.tree.item(sel[0])["values"]
+        self.ent_ma.delete(0, tk.END)
+        self.ent_ma.insert(0, ma)
+        self.ent_matv.delete(0, tk.END)
+        self.ent_matv.insert(0, ma_tv)
+        self.ent_tien.delete(0, tk.END)
+        self.ent_tien.insert(0, str(so_tien).replace(",", ""))
+        self.cbo_tt.set(trang_thai)
 
     def them_phieu(self):
         ma = self.ent_ma.get().strip().upper()
@@ -394,6 +600,31 @@ class TabHoiPhiAdmin(ttk.Frame):
         ngay = datetime.now().strftime("%d/%m/%Y")
         phieu = KhoanThuHoiPhi(ma, ma_tv, tv.ho_ten, so_tien, ngay, self.cbo_tt.get())
         ok, msg = self.ql_hp.them_phieu(phieu)
+        if ok:
+            self.tai_du_lieu()
+            messagebox.showinfo("Thành công", msg)
+        else:
+            messagebox.showerror("Lỗi", msg)
+
+    def sua_phieu(self):
+        sel = self.tree.selection()
+        if not sel:
+            messagebox.showwarning("Chú ý", "Chọn phiếu cần cập nhật!")
+            return
+        ma = self.ent_ma.get().strip().upper()
+        ma_tv = self.ent_matv.get().strip().upper()
+        tv = self.ql_tv.tim_theo_ma(ma_tv)
+        if not tv:
+            messagebox.showerror("Lỗi", f"Không tìm thấy thành viên mã {ma_tv}!")
+            return
+        try:
+            so_tien = float(self.ent_tien.get())
+            if so_tien <= 0:
+                raise ValueError
+        except ValueError:
+            messagebox.showerror("Lỗi", "Số tiền phải là số dương!")
+            return
+        ok, msg = self.ql_hp.cap_nhat_phieu(ma, ma_tv, tv.ho_ten, so_tien, self.cbo_tt.get())
         if ok:
             self.tai_du_lieu()
             messagebox.showinfo("Thành công", msg)
