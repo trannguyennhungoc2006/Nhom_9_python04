@@ -1,16 +1,29 @@
+import html
+import re
+import ssl
 import json
 import random
-import urllib.request
-import urllib.error
 import tkinter as tk
-from tkinter import ttk, messagebox
-from ban_va_quyen import LuuTruJSON, FILE_SU_KIEN, FILE_DANG_KY, FILE_CRAWL
+import urllib.error
+import urllib.request
+from tkinter import messagebox, simpledialog, ttk
+
+from ban_va_quyen import FILE_DANG_KY, FILE_SU_KIEN, FILE_TIN_TUC, LuuTruJSON
+
+import subprocess
+import sys
 
 try:
     from tkcalendar import DateEntry
-    CO_TKCALENDAR = True
+    CO_CALENDAR = True
 except ImportError:
-    CO_TKCALENDAR = False
+    try:
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "tkcalendar"])
+        from tkcalendar import DateEntry
+        CO_CALENDAR = True
+    except Exception:
+        CO_CALENDAR = False
+
 
 
 class SuKien:
@@ -27,7 +40,7 @@ class SuKien:
             "ten_sk": self.ten_sk,
             "ngay_to_chuc": self.ngay_to_chuc,
             "dia_diem": self.dia_diem,
-            "diem_cong": self.diem_cong
+            "diem_cong": self.diem_cong,
         }
 
     @classmethod
@@ -51,8 +64,8 @@ class DangKySuKien:
 
 class QuanLySuKien:
     def __init__(self):
-        self.ds_sk = [SuKien.from_dict(d) for d in LuuTruJSON.doc_file(FILE_SU_KIEN, [])]
-        self.ds_dk = [DangKySuKien.from_dict(d) for d in LuuTruJSON.doc_file(FILE_DANG_KY, [])]
+        self.ds_sk = [SuKien.from_dict(x) for x in LuuTruJSON.doc_file(FILE_SU_KIEN, [])]
+        self.ds_dk = [DangKySuKien.from_dict(x) for x in LuuTruJSON.doc_file(FILE_DANG_KY, [])]
 
     def luu_du_lieu(self):
         LuuTruJSON.ghi_file(FILE_SU_KIEN, [sk.to_dict() for sk in self.ds_sk])
@@ -66,214 +79,342 @@ class QuanLySuKien:
 
     def them_su_kien(self, sk):
         if self.tim_sk(sk.ma_sk):
-            return False, "Mã sự kiện đã tồn tại."
+            return False, "Trùng mã sự kiện!"
         self.ds_sk.append(sk)
         self.luu_du_lieu()
-        return True, "Tạo sự kiện thành công."
+        return True, "Tạo sự kiện thành công!"
 
-    def dang_ky_tham_gia(self, ma_sk, ma_tv):
+    def dang_ky(self, ma_sk, ma_tv, ql_tv):
+        if not self.tim_sk(ma_sk):
+            return False, "Sự kiện không tồn tại!"
+        if not ql_tv.tim_theo_ma(ma_tv):
+            return False, f"Không tìm thấy thành viên {ma_tv}!"
         if any(dk.ma_sk == ma_sk and dk.ma_tv == ma_tv for dk in self.ds_dk):
-            return False, "Thành viên đã đăng ký sự kiện này."
+            return False, "Thành viên này đã đăng ký sự kiện!"
         self.ds_dk.append(DangKySuKien(ma_sk, ma_tv, False))
         self.luu_du_lieu()
-        return True, "Đăng ký tham gia thành công."
+        return True, "Đăng ký tham gia thành công!"
 
     def diem_danh(self, ma_sk, ma_tv, ql_tv):
+        sk = self.tim_sk(ma_sk)
+        tv = ql_tv.tim_theo_ma(ma_tv)
+        if not sk or not tv:
+            return False, "Không tìm thấy sự kiện hoặc thành viên!"
         for dk in self.ds_dk:
             if dk.ma_sk == ma_sk and dk.ma_tv == ma_tv:
                 if dk.da_diem_danh:
-                    return False, "Thành viên này đã được điểm danh trước đó."
+                    return False, "Thành viên này đã được điểm danh trước đó!"
                 dk.da_diem_danh = True
-                sk = self.tim_sk(ma_sk)
-                tv = ql_tv.tim_theo_ma(ma_tv)
-                if sk and tv:
-                    tv.diem_hoat_dong += sk.diem_cong
-                    ql_tv.luu_du_lieu()
+                tv.diem_hoat_dong += sk.diem_cong
                 self.luu_du_lieu()
-                return True, f"Điểm danh thành công! Đã cộng {sk.diem_cong} điểm hoạt động."
-        return False, "Không tìm thấy lượt đăng ký."
+                ql_tv.luu_du_lieu()
+                return True, f"Đã điểm danh {tv.ho_ten} (+{sk.diem_cong} điểm HĐ)!"
+        return False, "Thành viên chưa đăng ký sự kiện này!"
 
     @staticmethod
     def crawl_tin_tuc_api():
-        """Lấy dữ liệu sự kiện/bài viết mẫu từ API công khai JSONPlaceholder và lưu JSON."""
-        url = "https://jsonplaceholder.typicode.com/posts?_limit=5"
+        ctx = ssl._create_unverified_context()
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        }
+
+        # Bước 1: Thử crawl trực tiếp từ trang HUIT (bắt cả text lẫn thuộc tính title)
+        ds_tin = []
+        da_co = set()
+        for url in ("https://huit.edu.vn/tin-tuc", "https://huit.edu.vn/"):
+            try:
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=8, context=ctx) as resp:
+                    noi_dung_html = resp.read().decode("utf-8", errors="ignore")
+
+                # Tìm tất cả thẻ <a>
+                for tag in re.findall(r"<a\b[^>]*>.*?</a>", noi_dung_html, re.S | re.I):
+                    href_m = re.search(r'href=["\']([^"\']+)["\']', tag, re.I)
+                    if not href_m:
+                        continue
+                    href = href_m.group(1).strip()
+
+                    title_m = re.search(r'title=["\']([^"\']+)["\']', tag, re.I)
+                    inner = re.sub(r"<[^>]+>", "", tag)
+                    tieu_de = title_m.group(1) if title_m else inner
+                    tieu_de = html.unescape(" ".join(tieu_de.split())).strip()
+
+                    if len(tieu_de) < 25 or tieu_de in da_co:
+                        continue
+                    if href.startswith("/"):
+                        href = "https://huit.edu.vn" + href
+                    if not href.startswith("http"):
+                        continue
+
+                    da_co.add(tieu_de)
+                    ds_tin.append({"id": len(ds_tin) + 1, "tieu_de": tieu_de, "noi_dung": href})
+                    if len(ds_tin) >= 10:
+                        break
+                if ds_tin:
+                    LuuTruJSON.ghi_file(FILE_TIN_TUC, ds_tin)
+                    return True, f"Đã crawl và lưu {len(ds_tin)} bài báo từ HUIT vào {FILE_TIN_TUC}!"
+            except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+                continue
+
+        # Bước 2: Dự phòng - Crawl RSS Giáo dục VnExpress (bài báo tiếng Việt thật, luôn ổn định)
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-            ket_qua = [{"id": item["id"], "tieu_de": item["title"], "noi_dung": item["body"]} for item in raw]
-            LuuTruJSON.ghi_file(FILE_CRAWL, ket_qua)
-            return True, f"Đã lấy và lưu {len(ket_qua)} tin tức từ API vào {FILE_CRAWL}."
-        except (urllib.error.URLError, TimeoutError, ValueError) as e:
-            return False, f"Lỗi kết nối API: {e}"
+            rss_url = "https://vnexpress.net/rss/giao-duc.rss"
+            req = urllib.request.Request(rss_url, headers=headers)
+            with urllib.request.urlopen(req, timeout=8, context=ctx) as resp:
+                xml_text = resp.read().decode("utf-8", errors="ignore")
+
+            items = re.findall(r"<item>(.*?)</item>", xml_text, re.S | re.I)
+            for item in items[:10]:
+                t_m = re.search(r"<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", item, re.S | re.I)
+                l_m = re.search(r"<link>(.*?)</link>", item, re.S | re.I)
+                if t_m and l_m:
+                    tieu_de = html.unescape(t_m.group(1).strip())
+                    link = l_m.group(1).strip()
+                    ds_tin.append({"id": len(ds_tin) + 1, "tieu_de": tieu_de, "noi_dung": link})
+
+            if ds_tin:
+                LuuTruJSON.ghi_file(FILE_TIN_TUC, ds_tin)
+                return True, f"Trang HUIT tải động JS. Đã tự động crawl {len(ds_tin)} tin Giáo dục (VnExpress) vào {FILE_TIN_TUC}!"
+            return False, "Không lấy được bài viết nào từ cả 2 nguồn!"
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
+            return False, f"Lỗi kết nối mạng khi crawl: {e}"
 
 
-class TabSuKien(ttk.Frame):
-    def __init__(self, parent, ql_sk, ql_tv, vai_tro, callback_refresh_tv):
-        super().__init__(parent, padding=10)
+
+
+class CuaSoQR(tk.Toplevel):
+    """Vẽ mã QR giả lập duy nhất theo seed mã thành viên trên Canvas."""
+    def __init__(self, master, ma_tv, ho_ten):
+        super().__init__(master)
+        self.title(f"Thẻ QR Thành viên - {ma_tv}")
+        self.geometry("280x320")
+        self.resizable(False, False)
+
+        tk.Label(self, text=f"{ho_ten} ({ma_tv})", font=("Arial", 11, "bold"), pady=8).pack()
+        canvas = tk.Canvas(self, width=200, height=200, bg="white", bd=1, relief="solid")
+        canvas.pack(pady=6)
+
+        rng = random.Random(ma_tv)
+        cell = 10
+        for r in range(20):
+            for c in range(20):
+                in_corner = (r < 5 and c < 5) or (r < 5 and c > 14) or (r > 14 and c < 5)
+                if in_corner or rng.choice([True, False]):
+                    canvas.create_rectangle(c * cell, r * cell, (c + 1) * cell, (r + 1) * cell, fill="black", outline="")
+        tk.Label(self, text="Mã QR điểm danh CLB (Giả lập)", font=("Arial", 9, "italic")).pack(pady=6)
+
+
+class TabSuKienAdmin(ttk.Frame):
+    def __init__(self, master, ql_sk, ql_tv, callback_refresh_tv):
+        super().__init__(master, padding=10)
         self.ql_sk = ql_sk
         self.ql_tv = ql_tv
-        self.vai_tro = vai_tro
         self.callback_refresh_tv = callback_refresh_tv
         self.tao_giao_dien()
-        self.hien_thi_su_kien()
+        self.tai_su_kien()
 
     def tao_giao_dien(self):
-        # Phần 1: Tạo sự kiện
-        frm_sk = ttk.LabelFrame(self, text="Tạo sự kiện mới", padding=8)
-        frm_sk.pack(fill=tk.X, pady=(0, 8))
+        frm = ttk.LabelFrame(self, text="Tạo Sự kiện mới (Admin)", padding=8)
+        frm.pack(fill="x", pady=(0, 8))
 
-        ttk.Label(frm_sk, text="Mã SK:").grid(row=0, column=0, padx=4, pady=3)
-        self.ent_ma_sk = ttk.Entry(frm_sk, width=12)
-        self.ent_ma_sk.grid(row=0, column=1, padx=4, pady=3)
+        ttk.Label(frm, text="Mã SK:").grid(row=0, column=0, sticky="w", padx=4)
+        self.ent_ma = ttk.Entry(frm, width=10)
+        self.ent_ma.grid(row=0, column=1, padx=4)
 
-        ttk.Label(frm_sk, text="Tên sự kiện:").grid(row=0, column=2, padx=4, pady=3)
-        self.ent_ten_sk = ttk.Entry(frm_sk, width=25)
-        self.ent_ten_sk.grid(row=0, column=3, padx=4, pady=3)
+        ttk.Label(frm, text="Tên sự kiện:").grid(row=0, column=2, sticky="w", padx=4)
+        self.ent_ten = ttk.Entry(frm, width=22)
+        self.ent_ten.grid(row=0, column=3, padx=4)
 
-        ttk.Label(frm_sk, text="Ngày:").grid(row=0, column=4, padx=4, pady=3)
-        if CO_TKCALENDAR:
-            self.ent_ngay = DateEntry(frm_sk, width=12, date_pattern="yyyy-mm-dd")
-        else:
-            self.ent_ngay = ttk.Entry(frm_sk, width=14)
-            self.ent_ngay.insert(0, "2026-12-20")
-        self.ent_ngay.grid(row=0, column=5, padx=4, pady=3)
+        ttk.Label(frm, text="Ngày:").grid(row=0, column=4, sticky="w", padx=4)
+        self.ent_ngay = DateEntry(frm, date_pattern="dd/mm/yyyy", width=12) if CO_CALENDAR else ttk.Entry(frm, width=12)
+        if not CO_CALENDAR:
+            self.ent_ngay.insert(0, "20/12/2026")
+        self.ent_ngay.grid(row=0, column=5, padx=4)
 
-        ttk.Label(frm_sk, text="Địa điểm:").grid(row=1, column=0, padx=4, pady=3)
-        self.ent_dia_diem = ttk.Entry(frm_sk, width=18)
-        self.ent_dia_diem.grid(row=1, column=1, columnspan=2, sticky=tk.W, padx=4, pady=3)
+        ttk.Label(frm, text="Địa điểm:").grid(row=0, column=6, sticky="w", padx=4)
+        self.ent_dd = ttk.Entry(frm, width=14)
+        self.ent_dd.grid(row=0, column=7, padx=4)
 
-        ttk.Label(frm_sk, text="Điểm cộng:").grid(row=1, column=3, sticky=tk.E, padx=4, pady=3)
-        self.ent_diem = ttk.Entry(frm_sk, width=8)
+        ttk.Label(frm, text="Điểm:").grid(row=0, column=8, sticky="w", padx=4)
+        self.ent_diem = ttk.Entry(frm, width=6)
         self.ent_diem.insert(0, "10")
-        self.ent_diem.grid(row=1, column=4, sticky=tk.W, padx=4, pady=3)
+        self.ent_diem.grid(row=0, column=9, padx=4)
 
-        btn_admin = tk.NORMAL if self.vai_tro == "Admin" else tk.DISABLED
-        ttk.Button(frm_sk, text="Tạo sự kiện", command=self.tao_su_kien, state=btn_admin).grid(row=1, column=5, padx=4, pady=3)
+        ttk.Button(frm, text="Tạo sự kiện", command=self.tao_su_kien).grid(row=0, column=10, padx=6)
 
-        # Phần 2: Đăng ký, Điểm danh & Nâng cao
-        frm_dk = ttk.LabelFrame(self, text="Đăng ký, Điểm danh & Tiện ích nâng cao", padding=8)
-        frm_dk.pack(fill=tk.X, pady=(0, 8))
+        frm_act = ttk.Frame(self)
+        frm_act.pack(fill="x", pady=4)
+        ttk.Label(frm_act, text="Mã TV:").pack(side="left")
+        self.ent_matv = ttk.Entry(frm_act, width=12)
+        self.ent_matv.pack(side="left", padx=4)
+        ttk.Button(frm_act, text="Đăng ký SK", command=self.dang_ky_sk).pack(side="left", padx=4)
+        ttk.Button(frm_act, text="Điểm danh (+Điểm)", command=self.diem_danh_sk).pack(side="left", padx=4)
+        ttk.Button(frm_act, text="Tạo mã QR", command=self.mo_qr).pack(side="left", padx=4)
+        ttk.Button(frm_act, text="Gửi thông báo", command=self.gui_thong_bao).pack(side="left", padx=4)
+        ttk.Button(frm_act, text="Crawl Tin tức (API)", command=self.crawl_api).pack(side="right", padx=4)
 
-        ttk.Label(frm_dk, text="Mã TV:").pack(side=tk.LEFT, padx=4)
-        self.ent_dk_tv = ttk.Entry(frm_dk, width=12)
-        self.ent_dk_tv.pack(side=tk.LEFT, padx=4)
+        paned = ttk.PanedWindow(self, orient="horizontal")
+        paned.pack(fill="both", expand=True, pady=6)
 
-        ttk.Button(frm_dk, text="Đăng ký tham gia", command=self.dang_ky).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frm_dk, text="Điểm danh (+Điểm)", command=self.diem_danh, state=btn_admin).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frm_dk, text="Tạo mã QR giả lập", command=self.mo_qr_gia_lap).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frm_dk, text="Gửi thông báo", command=self.gui_thong_bao, state=btn_admin).pack(side=tk.LEFT, padx=4)
-        ttk.Button(frm_dk, text="Crawl Tin tức (API)", command=self.chay_crawl).pack(side=tk.LEFT, padx=4)
-
-        # Phần 3: Bảng Sự kiện & Bảng Đăng ký
-        paned = ttk.PanedWindow(self, orient=tk.HORIZONTAL)
-        paned.pack(fill=tk.BOTH, expand=True)
-
-        self.tree_sk = ttk.Treeview(paned, columns=("ma", "ten", "ngay", "dd", "diem"), show="headings", height=12)
-        for c, h in zip(("ma", "ten", "ngay", "dd", "diem"), ["Mã SK", "Tên sự kiện", "Ngày", "Địa điểm", "Điểm"]):
+        self.tree_sk = ttk.Treeview(paned, columns=("ma", "ten", "ngay", "dd", "diem"), show="headings", height=13)
+        for c, h, w in zip(("ma", "ten", "ngay", "dd", "diem"), ["Mã SK", "Tên sự kiện", "Ngày", "Địa điểm", "Điểm"], [70, 170, 90, 110, 55]):
             self.tree_sk.heading(c, text=h)
-            self.tree_sk.column(c, width=100, anchor=tk.CENTER)
-        self.tree_sk.bind("<<TreeviewSelect>>", lambda e: self.hien_thi_dang_ky())
+            self.tree_sk.column(c, width=w, anchor="center")
+        self.tree_sk.bind("<<TreeviewSelect>>", lambda e: self.tai_dang_ky())
         paned.add(self.tree_sk, weight=3)
 
-        self.tree_dk = ttk.Treeview(paned, columns=("ma_tv", "trang_thai"), show="headings", height=12)
-        self.tree_dk.heading("ma_tv", text="Mã TV đăng ký")
-        self.tree_dk.heading("trang_thai", text="Điểm danh")
-        self.tree_dk.column("ma_tv", width=110, anchor=tk.CENTER)
-        self.tree_dk.column("trang_thai", width=110, anchor=tk.CENTER)
+        self.tree_dk = ttk.Treeview(paned, columns=("ma_tv", "ten_tv", "tt"), show="headings", height=13)
+        for c, h, w in zip(("ma_tv", "ten_tv", "tt"), ["Mã TV", "Họ tên", "Trạng thái"], [80, 150, 110]):
+            self.tree_dk.heading(c, text=h)
+            self.tree_dk.column(c, width=w, anchor="center")
         paned.add(self.tree_dk, weight=2)
 
-    def hien_thi_su_kien(self):
+    def tai_su_kien(self):
         for i in self.tree_sk.get_children():
             self.tree_sk.delete(i)
         for sk in self.ql_sk.ds_sk:
-            self.tree_sk.insert("", tk.END, values=(sk.ma_sk, sk.ten_sk, sk.ngay_to_chuc, sk.dia_diem, sk.diem_cong))
+            self.tree_sk.insert("", "end", values=(sk.ma_sk, sk.ten_sk, sk.ngay_to_chuc, sk.dia_diem, sk.diem_cong))
 
-    def hien_thi_dang_ky(self):
+    def tai_dang_ky(self):
         for i in self.tree_dk.get_children():
             self.tree_dk.delete(i)
         sel = self.tree_sk.selection()
         if not sel:
             return
-        ma_sk = str(self.tree_sk.item(sel[0])["values"][0])
+        ma_sk = self.tree_sk.item(sel[0])["values"][0]
         for dk in self.ql_sk.ds_dk:
             if dk.ma_sk == ma_sk:
-                tt = "Đã điểm danh" if dk.da_diem_danh else "Chưa điểm danh"
-                self.tree_dk.insert("", tk.END, values=(dk.ma_tv, tt))
+                tv = self.ql_tv.tim_theo_ma(dk.ma_tv)
+                ten = tv.ho_ten if tv else "---"
+                self.tree_dk.insert("", "end", values=(dk.ma_tv, ten, "Đã điểm danh" if dk.da_diem_danh else "Chưa điểm danh"))
 
     def tao_su_kien(self):
-        ma, ten, dd = self.ent_ma_sk.get().strip(), self.ent_ten_sk.get().strip(), self.ent_dia_diem.get().strip()
-        if not ma or not ten:
-            messagebox.showwarning("Thiếu thông tin", "Nhập mã và tên sự kiện.")
+        ma, ten, dd = self.ent_ma.get().strip().upper(), self.ent_ten.get().strip(), self.ent_dd.get().strip()
+        if not ma or not ten or not dd:
+            messagebox.showwarning("Thiếu thông tin", "Nhập đầy đủ Mã SK, Tên SK và Địa điểm!")
             return
         try:
-            diem = int(self.ent_diem.get().strip())
+            diem = int(self.ent_diem.get())
             if diem < 0:
                 raise ValueError
         except ValueError:
-            messagebox.showerror("Lỗi", "Điểm cộng phải là số nguyên không âm.")
+            messagebox.showerror("Lỗi", "Điểm cộng phải là số nguyên >= 0!")
             return
         ok, msg = self.ql_sk.them_su_kien(SuKien(ma, ten, self.ent_ngay.get(), dd, diem))
         if ok:
-            self.hien_thi_su_kien()
+            self.tai_su_kien()
             messagebox.showinfo("Thành công", msg)
         else:
             messagebox.showerror("Lỗi", msg)
 
-    def dang_ky(self):
+    def dang_ky_sk(self):
         sel = self.tree_sk.selection()
-        ma_tv = self.ent_dk_tv.get().strip()
-        if not sel or not ma_tv:
-            messagebox.showwarning("Thông báo", "Chọn sự kiện và nhập Mã TV.")
+        if not sel:
+            messagebox.showwarning("Chú ý", "Chọn 1 sự kiện trước!")
             return
-        if not self.ql_tv.tim_theo_ma(ma_tv):
-            messagebox.showerror("Lỗi", "Mã thành viên không tồn tại.")
-            return
-        ma_sk = str(self.tree_sk.item(sel[0])["values"][0])
-        ok, msg = self.ql_sk.dang_ky_tham_gia(ma_sk, ma_tv)
+        ma_sk = self.tree_sk.item(sel[0])["values"][0]
+        ma_tv = self.ent_matv.get().strip().upper()
+        ok, msg = self.ql_sk.dang_ky(ma_sk, ma_tv, self.ql_tv)
         if ok:
-            self.hien_thi_dang_ky()
+            self.tai_dang_ky()
             messagebox.showinfo("Thành công", msg)
         else:
-            messagebox.showwarning("Thông báo", msg)
+            messagebox.showerror("Lỗi", msg)
 
-    def diem_danh(self):
-        sel_sk = self.tree_sk.selection()
-        sel_dk = self.tree_dk.selection()
+    def diem_danh_sk(self):
+        sel_sk, sel_dk = self.tree_sk.selection(), self.tree_dk.selection()
         if not sel_sk or not sel_dk:
-            messagebox.showwarning("Thông báo", "Chọn sự kiện và thành viên cần điểm danh.")
+            messagebox.showwarning("Chú ý", "Chọn Sự kiện và Thành viên đã đăng ký!")
             return
-        ma_sk = str(self.tree_sk.item(sel_sk[0])["values"][0])
-        ma_tv = str(self.tree_dk.item(sel_dk[0])["values"][0])
+        ma_sk = self.tree_sk.item(sel_sk[0])["values"][0]
+        ma_tv = self.tree_dk.item(sel_dk[0])["values"][0]
         ok, msg = self.ql_sk.diem_danh(ma_sk, ma_tv, self.ql_tv)
         if ok:
-            self.hien_thi_dang_ky()
+            self.tai_dang_ky()
             self.callback_refresh_tv()
             messagebox.showinfo("Thành công", msg)
         else:
             messagebox.showwarning("Thông báo", msg)
 
-    def mo_qr_gia_lap(self):
-        ma_tv = self.ent_dk_tv.get().strip() or "TV001"
-        win = tk.Toplevel(self)
-        win.title(f"Thẻ QR Thành viên - {ma_tv}")
-        win.geometry("240x270")
-        canvas = tk.Canvas(win, width=200, height=200, bg="white")
-        canvas.pack(pady=10)
-        # Vẽ ma trận QR giả lập theo seed của mã thành viên
-        rng = random.Random(ma_tv)
-        size = 10
-        for r in range(20):
-            for c in range(20):
-                if rng.choice([True, False]):
-                    canvas.create_rectangle(c*size, r*size, (c+1)*size, (r+1)*size, fill="black", outline="")
-        ttk.Label(win, text=f"Mã QR điểm danh: {ma_tv}", font=("Arial", 10, "bold")).pack()
+    def mo_qr(self):
+        ma_tv = self.ent_matv.get().strip().upper()
+        tv = self.ql_tv.tim_theo_ma(ma_tv)
+        if not tv:
+            messagebox.showwarning("Chú ý", "Nhập Mã TV hợp lệ để tạo mã QR!")
+            return
+        CuaSoQR(self, tv.ma_dinh_danh, tv.ho_ten)
 
     def gui_thong_bao(self):
         sel = self.tree_sk.selection()
-        ten_sk = self.tree_sk.item(sel[0])["values"][1] if sel else "Hoạt động CLB tuần này"
-        messagebox.showinfo("Thông báo CLB đã gửi", f"[THÔNG BÁO NỘI BỘ]\nKính mời toàn thể thành viên tham gia: {ten_sk}!")
+        ten_sk = self.tree_sk.item(sel[0])["values"][1] if sel else "Toàn CLB"
+        nd = simpledialog.askstring("Gửi thông báo", f"Nhập nội dung thông báo ({ten_sk}):")
+        if nd and nd.strip():
+            messagebox.showinfo("Thông báo CLB", f"[ĐÃ PHÁT THÔNG BÁO - {ten_sk}]\n{nd.strip()}")
 
-    def chay_crawl(self):
+    def crawl_api(self):
         ok, msg = QuanLySuKien.crawl_tin_tuc_api()
-        messagebox.showinfo("Crawl API", msg) if ok else messagebox.showerror("Lỗi Crawl", msg)
+        messagebox.showinfo("Crawl API", msg) if ok else messagebox.showerror("Lỗi API", msg)
+
+
+class TabSuKienSinhVien(ttk.Frame):
+    """Giao diện chỉ xem danh sách sự kiện & người tham gia do Admin đã thêm."""
+    def __init__(self, master, ql_sk, ql_tv):
+        super().__init__(master, padding=10)
+        self.ql_sk = ql_sk
+        self.ql_tv = ql_tv
+
+        frm_top = ttk.Frame(self)
+        frm_top.pack(fill="x", pady=(0, 8))
+        ttk.Label(frm_top, text="Danh sách Sự kiện CLB (Chế độ chỉ xem)", font=("Arial", 10, "bold")).pack(side="left")
+        ttk.Button(frm_top, text="Xem mã QR theo Mã TV", command=self.xem_qr).pack(side="right", padx=4)
+        ttk.Button(frm_top, text="Xem Tin tức API đã lưu", command=self.xem_tin_tuc).pack(side="right", padx=4)
+
+        paned = ttk.PanedWindow(self, orient="horizontal")
+        paned.pack(fill="both", expand=True)
+
+        self.tree_sk = ttk.Treeview(paned, columns=("ma", "ten", "ngay", "dd", "diem"), show="headings", height=15)
+        for c, h, w in zip(("ma", "ten", "ngay", "dd", "diem"), ["Mã SK", "Tên sự kiện", "Ngày", "Địa điểm", "Điểm"], [70, 180, 90, 120, 55]):
+            self.tree_sk.heading(c, text=h)
+            self.tree_sk.column(c, width=w, anchor="center")
+        self.tree_sk.bind("<<TreeviewSelect>>", lambda e: self.tai_dang_ky())
+        paned.add(self.tree_sk, weight=3)
+
+        self.tree_dk = ttk.Treeview(paned, columns=("ma_tv", "ten_tv", "tt"), show="headings", height=15)
+        for c, h, w in zip(("ma_tv", "ten_tv", "tt"), ["Mã TV", "Họ tên", "Trạng thái"], [80, 150, 110]):
+            self.tree_dk.heading(c, text=h)
+            self.tree_dk.column(c, width=w, anchor="center")
+        paned.add(self.tree_dk, weight=2)
+
+        for sk in self.ql_sk.ds_sk:
+            self.tree_sk.insert("", "end", values=(sk.ma_sk, sk.ten_sk, sk.ngay_to_chuc, sk.dia_diem, sk.diem_cong))
+
+    def tai_dang_ky(self):
+        for i in self.tree_dk.get_children():
+            self.tree_dk.delete(i)
+        sel = self.tree_sk.selection()
+        if not sel:
+            return
+        ma_sk = self.tree_sk.item(sel[0])["values"][0]
+        for dk in self.ql_sk.ds_dk:
+            if dk.ma_sk == ma_sk:
+                tv = self.ql_tv.tim_theo_ma(dk.ma_tv)
+                ten = tv.ho_ten if tv else "---"
+                self.tree_dk.insert("", "end", values=(dk.ma_tv, ten, "Đã điểm danh" if dk.da_diem_danh else "Chưa điểm danh"))
+
+    def xem_qr(self):
+        ma = simpledialog.askstring("Xem mã QR", "Nhập Mã thành viên (VD: TV001):")
+        if not ma:
+            return
+        tv = self.ql_tv.tim_theo_ma(ma.strip().upper())
+        if tv:
+            CuaSoQR(self, tv.ma_dinh_danh, tv.ho_ten)
+        else:
+            messagebox.showwarning("Không tìm thấy", "Mã thành viên không tồn tại!")
+
+    def xem_tin_tuc(self):
+        ds = LuuTruJSON.doc_file(FILE_TIN_TUC, [])
+        if not ds:
+            messagebox.showinfo("Tin tức", "Chưa có tin tức API nào được Admin tải về.")
+            return
+        nd = "\n\n".join(f"[{b['id']}] {b['tieu_de']}" for b in ds)
+        messagebox.showinfo("Tin tức CLB (API)", nd)
