@@ -1088,5 +1088,190 @@
         "ma_sk": "SK05",
         "ma_tv": "TV052",
         "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK01",
+        "ma_tv": "TV063",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK01",
+        "ma_tv": "TV034",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK01",
+        "ma_tv": "TV065",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK01",
+        "ma_tv": "TV072",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK01",
+        "ma_tv": "TV076",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK01",
+        "ma_tv": "TV085",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK01",
+        "ma_tv": "TV040",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK01",
+        "ma_tv": "TV091",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK01",
+        "ma_tv": "TV044",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV017",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV048",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV094",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV005",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV070",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV065",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV060",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV073",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV064",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV053",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV092",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK02",
+        "ma_tv": "TV075",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK03",
+        "ma_tv": "TV092",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK03",
+        "ma_tv": "TV032",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK03",
+        "ma_tv": "TV095",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK03",
+        "ma_tv": "TV061",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK03",
+        "ma_tv": "TV037",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK04",
+        "ma_tv": "TV091",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK04",
+        "ma_tv": "TV059",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK04",
+        "ma_tv": "TV082",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK04",
+        "ma_tv": "TV040",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK05",
+        "ma_tv": "TV045",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK05",
+        "ma_tv": "TV036",
+        "da_diem_danh": false
+    },
+    {
+        "ma_sk": "SK05",
+        "ma_tv": "TV042",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK05",
+        "ma_tv": "TV084",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK05",
+        "ma_tv": "TV031",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK05",
+        "ma_tv": "TV041",
+        "da_diem_danh": true
+    },
+    {
+        "ma_sk": "SK05",
+        "ma_tv": "TV016",
+        "da_diem_danh": true
     }
 ]
