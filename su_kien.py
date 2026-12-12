@@ -84,6 +84,25 @@ class QuanLySuKien:
         self.luu_du_lieu()
         return True, "Tạo sự kiện thành công!"
 
+    def cap_nhat_su_kien(self, ma_sk, ten_sk, ngay_to_chuc, dia_diem, diem_cong):
+        sk = self.tim_sk(ma_sk)
+        if not sk:
+            return False, "Không tìm thấy sự kiện!"
+        sk.ten_sk = ten_sk
+        sk.ngay_to_chuc = ngay_to_chuc
+        sk.dia_diem = dia_diem
+        sk.diem_cong = int(diem_cong)
+        self.luu_du_lieu()
+        return True, "Cập nhật sự kiện thành công!"
+
+    def xoa_su_kien(self, ma_sk):
+        if not self.tim_sk(ma_sk):
+            return False, "Không tìm thấy sự kiện!"
+        self.ds_sk = [sk for sk in self.ds_sk if sk.ma_sk != ma_sk]
+        self.ds_dk = [dk for dk in self.ds_dk if dk.ma_sk != ma_sk]
+        self.luu_du_lieu()
+        return True, "Xóa sự kiện và đăng ký liên quan thành công!"
+
     def dang_ky(self, ma_sk, ma_tv, ql_tv):
         if not self.tim_sk(ma_sk):
             return False, "Sự kiện không tồn tại!"
@@ -110,6 +129,16 @@ class QuanLySuKien:
                 ql_tv.luu_du_lieu()
                 return True, f"Đã điểm danh {tv.ho_ten} (+{sk.diem_cong} điểm HĐ)!"
         return False, "Thành viên chưa đăng ký sự kiện này!"
+
+    def huy_dang_ky(self, ma_sk, ma_tv):
+        for dk in self.ds_dk:
+            if dk.ma_sk == ma_sk and dk.ma_tv == ma_tv:
+                if dk.da_diem_danh:
+                    return False, "Không thể hủy vì thành viên đã được điểm danh!"
+                self.ds_dk.remove(dk)
+                self.luu_du_lieu()
+                return True, "Hủy đăng ký sự kiện thành công!"
+        return False, "Không tìm thấy đăng ký cần hủy!"
 
     @staticmethod
     def crawl_tin_tuc_api():
@@ -241,6 +270,7 @@ class TabSuKienAdmin(ttk.Frame):
         self.ent_diem.grid(row=0, column=9, padx=4)
 
         ttk.Button(frm, text="Tạo sự kiện", command=self.tao_su_kien).grid(row=0, column=10, padx=6)
+        ttk.Button(frm, text="Cập nhật", command=self.sua_su_kien).grid(row=1, column=10, padx=6)
 
         frm_act = ttk.Frame(self)
         frm_act.pack(fill="x", pady=4)
@@ -249,6 +279,8 @@ class TabSuKienAdmin(ttk.Frame):
         self.ent_matv.pack(side="left", padx=4)
         ttk.Button(frm_act, text="Đăng ký SK", command=self.dang_ky_sk).pack(side="left", padx=4)
         ttk.Button(frm_act, text="Điểm danh (+Điểm)", command=self.diem_danh_sk).pack(side="left", padx=4)
+        ttk.Button(frm_act, text="Hủy đăng ký", command=self.huy_dang_ky_sk).pack(side="left", padx=4)
+        ttk.Button(frm_act, text="Xóa sự kiện", command=self.xoa_su_kien).pack(side="left", padx=4)
         ttk.Button(frm_act, text="Tạo mã QR", command=self.mo_qr).pack(side="left", padx=4)
         ttk.Button(frm_act, text="Gửi thông báo", command=self.gui_thong_bao).pack(side="left", padx=4)
         ttk.Button(frm_act, text="Crawl Tin tức (API)", command=self.crawl_api).pack(side="right", padx=4)
@@ -260,7 +292,7 @@ class TabSuKienAdmin(ttk.Frame):
         for c, h, w in zip(("ma", "ten", "ngay", "dd", "diem"), ["Mã SK", "Tên sự kiện", "Ngày", "Địa điểm", "Điểm"], [70, 170, 90, 110, 55]):
             self.tree_sk.heading(c, text=h)
             self.tree_sk.column(c, width=w, anchor="center")
-        self.tree_sk.bind("<<TreeviewSelect>>", lambda e: self.tai_dang_ky())
+        self.tree_sk.bind("<<TreeviewSelect>>", self.chon_su_kien)
         paned.add(self.tree_sk, weight=3)
 
         self.tree_dk = ttk.Treeview(paned, columns=("ma_tv", "ten_tv", "tt"), show="headings", height=13)
@@ -274,6 +306,23 @@ class TabSuKienAdmin(ttk.Frame):
             self.tree_sk.delete(i)
         for sk in self.ql_sk.ds_sk:
             self.tree_sk.insert("", "end", values=(sk.ma_sk, sk.ten_sk, sk.ngay_to_chuc, sk.dia_diem, sk.diem_cong))
+
+    def chon_su_kien(self, event):
+        sel = self.tree_sk.selection()
+        if not sel:
+            return
+        ma, ten, ngay, dia_diem, diem = self.tree_sk.item(sel[0])["values"]
+        self.ent_ma.delete(0, tk.END)
+        self.ent_ma.insert(0, ma)
+        self.ent_ten.delete(0, tk.END)
+        self.ent_ten.insert(0, ten)
+        self.ent_ngay.delete(0, tk.END)
+        self.ent_ngay.insert(0, ngay)
+        self.ent_dd.delete(0, tk.END)
+        self.ent_dd.insert(0, dia_diem)
+        self.ent_diem.delete(0, tk.END)
+        self.ent_diem.insert(0, diem)
+        self.tai_dang_ky()
 
     def tai_dang_ky(self):
         for i in self.tree_dk.get_children():
@@ -307,6 +356,45 @@ class TabSuKienAdmin(ttk.Frame):
         else:
             messagebox.showerror("Lỗi", msg)
 
+    def sua_su_kien(self):
+        sel = self.tree_sk.selection()
+        if not sel:
+            messagebox.showwarning("Chú ý", "Chọn sự kiện cần cập nhật!")
+            return
+        ma = self.tree_sk.item(sel[0])["values"][0]
+        ten = self.ent_ten.get().strip()
+        dd = self.ent_dd.get().strip()
+        if not ten or not dd:
+            messagebox.showwarning("Thiếu thông tin", "Tên sự kiện và địa điểm không được để trống!")
+            return
+        try:
+            diem = int(self.ent_diem.get())
+            if diem < 0:
+                raise ValueError
+        except ValueError:
+            messagebox.showerror("Lỗi", "Điểm cộng phải là số nguyên >= 0!")
+            return
+        ok, msg = self.ql_sk.cap_nhat_su_kien(ma, ten, self.ent_ngay.get(), dd, diem)
+        if ok:
+            self.tai_su_kien()
+            messagebox.showinfo("Thành công", msg)
+        else:
+            messagebox.showerror("Lỗi", msg)
+
+    def xoa_su_kien(self):
+        sel = self.tree_sk.selection()
+        if not sel:
+            return
+        ma = self.tree_sk.item(sel[0])["values"][0]
+        if messagebox.askyesno("Xác nhận", f"Xóa sự kiện {ma} và toàn bộ đăng ký liên quan?"):
+            ok, msg = self.ql_sk.xoa_su_kien(ma)
+            if ok:
+                self.tai_su_kien()
+                self.tai_dang_ky()
+                messagebox.showinfo("Thành công", msg)
+            else:
+                messagebox.showerror("Lỗi", msg)
+
     def dang_ky_sk(self):
         sel = self.tree_sk.selection()
         if not sel:
@@ -335,6 +423,21 @@ class TabSuKienAdmin(ttk.Frame):
             messagebox.showinfo("Thành công", msg)
         else:
             messagebox.showwarning("Thông báo", msg)
+
+    def huy_dang_ky_sk(self):
+        sel_sk, sel_dk = self.tree_sk.selection(), self.tree_dk.selection()
+        if not sel_sk or not sel_dk:
+            messagebox.showwarning("Chú ý", "Chọn Sự kiện và Thành viên đã đăng ký!")
+            return
+        ma_sk = self.tree_sk.item(sel_sk[0])["values"][0]
+        ma_tv = self.tree_dk.item(sel_dk[0])["values"][0]
+        if messagebox.askyesno("Xác nhận", f"Hủy đăng ký của {ma_tv} khỏi {ma_sk}?"):
+            ok, msg = self.ql_sk.huy_dang_ky(ma_sk, ma_tv)
+            if ok:
+                self.tai_dang_ky()
+                messagebox.showinfo("Thành công", msg)
+            else:
+                messagebox.showwarning("Thông báo", msg)
 
     def mo_qr(self):
         ma_tv = self.ent_matv.get().strip().upper()
