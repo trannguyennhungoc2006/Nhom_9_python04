@@ -7,7 +7,9 @@ from ban_va_quyen import (
     FILE_THANH_VIEN,
     LuuTruJSON,
     Nguoi,
+    QuanLyBan,
     QuanLyHoiPhi,
+    TabBanAdmin,
     TabHoiPhiAdmin,
     TabHoiPhiSinhVien,
 )
@@ -187,6 +189,14 @@ class TabThanhVienAdmin(ttk.Frame):
             if khop_kw and khop_ban:
                 self.tree.insert("", "end", values=(tv.ma_dinh_danh, tv.ho_ten, tv.email, tv.sdt, tv.ban, tv.chuc_vu, tv.diem_hoat_dong))
 
+    def tai_lai_danh_sach_ban(self):
+        self.cbo_ban.config(values=DANH_SACH_BAN)
+        self.cbo_loc.config(values=["Tất cả"] + DANH_SACH_BAN)
+        if self.cbo_ban.get() not in DANH_SACH_BAN:
+            self.cbo_ban.current(0)
+        if self.cbo_loc.get() not in ["Tất cả"] + DANH_SACH_BAN:
+            self.cbo_loc.current(0)
+
     def chon_dong(self, event):
         sel = self.tree.selection()
         if not sel:
@@ -312,6 +322,7 @@ class GiaoDienAdmin(tk.Tk):
         from su_kien import QuanLySuKien, TabSuKienAdmin
         from Bao_cao_Thong_ke import TabThongKeAdmin, ThongKeHoatDong
 
+        ql_ban = QuanLyBan()
         self.ql_tv = QuanLyThanhVien()
         self.ql_hp = QuanLyHoiPhi()
         self.ql_sk = QuanLySuKien()
@@ -333,11 +344,13 @@ class GiaoDienAdmin(tk.Tk):
         self.tab_tv = TabThanhVienAdmin(nb, self.ql_tv)
         self.tab_sk = TabSuKienAdmin(nb, self.ql_sk, self.ql_tv, self.tab_tv.tai_du_lieu)
         self.tab_hp = TabHoiPhiAdmin(nb, self.ql_hp, self.ql_tv)
+        self.tab_ban = TabBanAdmin(nb, ql_ban, self.tab_tv.tai_lai_danh_sach_ban)
         self.tab_tk = TabThongKeAdmin(nb, self.tk_hd, self.lam_moi_tat_ca)
 
         nb.add(self.tab_tv, text="Quản lý Thành viên")
         nb.add(self.tab_sk, text="Sự kiện & Điểm danh")
         nb.add(self.tab_hp, text="Khoản thu Hội phí")
+        nb.add(self.tab_ban, text="Quản lý Ban")
         nb.add(self.tab_tk, text="Thống kê & Báo cáo")
 
         self.protocol("WM_DELETE_WINDOW", self.thoat)
