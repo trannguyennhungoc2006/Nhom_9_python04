@@ -3,26 +3,25 @@ import re
 import ssl
 import json
 import random
+from datetime import datetime
 import tkinter as tk
 import urllib.error
 import urllib.request
 from tkinter import messagebox, simpledialog, ttk
 
-from ban_va_quyen import FILE_DANG_KY, FILE_SU_KIEN, FILE_TIN_TUC, LuuTruJSON
-
-import subprocess
-import sys
+from ban_va_quyen import (
+    FILE_DANG_KY,
+    FILE_SU_KIEN,
+    FILE_TIN_TUC,
+    LuuTruJSON,
+    ghi_nhat_ky,
+)
 
 try:
     from tkcalendar import DateEntry
     CO_CALENDAR = True
 except ImportError:
-    try:
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "tkcalendar"])
-        from tkcalendar import DateEntry
-        CO_CALENDAR = True
-    except Exception:
-        CO_CALENDAR = False
+    CO_CALENDAR = False
 
 
 
@@ -77,22 +76,36 @@ class QuanLySuKien:
                 return sk
         return None
 
+    @staticmethod
+    def ngay_hop_le(ngay):
+        try:
+            datetime.strptime(ngay, "%d/%m/%Y")
+        except (TypeError, ValueError):
+            return False
+        return True
+
     def them_su_kien(self, sk):
+        if not self.ngay_hop_le(sk.ngay_to_chuc):
+            return False, "Ngày tổ chức không hợp lệ; vui lòng nhập theo dạng dd/mm/yyyy!"
         if self.tim_sk(sk.ma_sk):
             return False, "Trùng mã sự kiện!"
         self.ds_sk.append(sk)
         self.luu_du_lieu()
+        ghi_nhat_ky("event_created", chi_tiet=sk.ma_sk)
         return True, "Tạo sự kiện thành công!"
 
     def cap_nhat_su_kien(self, ma_sk, ten_sk, ngay_to_chuc, dia_diem, diem_cong):
         sk = self.tim_sk(ma_sk)
         if not sk:
             return False, "Không tìm thấy sự kiện!"
+        if not self.ngay_hop_le(ngay_to_chuc):
+            return False, "Ngày tổ chức không hợp lệ; vui lòng nhập theo dạng dd/mm/yyyy!"
         sk.ten_sk = ten_sk
         sk.ngay_to_chuc = ngay_to_chuc
         sk.dia_diem = dia_diem
         sk.diem_cong = int(diem_cong)
         self.luu_du_lieu()
+        ghi_nhat_ky("event_updated", chi_tiet=ma_sk)
         return True, "Cập nhật sự kiện thành công!"
 
     def xoa_su_kien(self, ma_sk):
@@ -101,6 +114,7 @@ class QuanLySuKien:
         self.ds_sk = [sk for sk in self.ds_sk if sk.ma_sk != ma_sk]
         self.ds_dk = [dk for dk in self.ds_dk if dk.ma_sk != ma_sk]
         self.luu_du_lieu()
+        ghi_nhat_ky("event_deleted", chi_tiet=ma_sk)
         return True, "Xóa sự kiện và đăng ký liên quan thành công!"
 
     def dang_ky(self, ma_sk, ma_tv, ql_tv):
@@ -127,6 +141,7 @@ class QuanLySuKien:
                 tv.diem_hoat_dong += sk.diem_cong
                 self.luu_du_lieu()
                 ql_tv.luu_du_lieu()
+                ghi_nhat_ky("event_attendance", chi_tiet=f"{ma_sk}:{ma_tv}")
                 return True, f"Đã điểm danh {tv.ho_ten} (+{sk.diem_cong} điểm HĐ)!"
         return False, "Thành viên chưa đăng ký sự kiện này!"
 
