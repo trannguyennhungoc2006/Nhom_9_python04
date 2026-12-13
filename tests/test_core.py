@@ -7,12 +7,16 @@ from unittest.mock import patch
 
 import ban_va_quyen
 import su_kien
+import thanh_vien
+from thanh_vien import QuanLyThanhVien, ThanhVien
+from Bao_cao_Thong_ke import ThongKeHoatDong
 from ban_va_quyen import (
     BanPhuTrach,
     KhoanThuHoiPhi,
     LuuTruJSON,
     QuanLyBan,
     QuanLyHoiPhi,
+    QuanLyTaiKhoan,
 )
 from su_kien import DangKySuKien, QuanLySuKien, SuKien
 
@@ -47,8 +51,13 @@ class CoreTest(unittest.TestCase):
             patch.object(ban_va_quyen, "FILE_NHAT_KY", os.path.join(self.data_dir, "activity.log")),
             patch.object(ban_va_quyen, "FILE_BAN", os.path.join(self.data_dir, "ban.json")),
             patch.object(ban_va_quyen, "FILE_HOI_PHI", os.path.join(self.data_dir, "hoi_phi.json")),
+            patch.object(ban_va_quyen, "FILE_TAI_KHOAN", os.path.join(self.data_dir, "tai_khoan.json")),
+            patch.object(ban_va_quyen, "FILE_THANH_VIEN", os.path.join(self.data_dir, "thanh_vien.json")),
             patch.object(su_kien, "FILE_SU_KIEN", os.path.join(self.data_dir, "su_kien.json")),
             patch.object(su_kien, "FILE_DANG_KY", os.path.join(self.data_dir, "dang_ky.json")),
+            patch.object(thanh_vien, "FILE_THANH_VIEN", os.path.join(self.data_dir, "thanh_vien.json")),
+            patch.object(thanh_vien, "FILE_DANG_KY", os.path.join(self.data_dir, "dang_ky.json")),
+            patch.object(thanh_vien, "FILE_HOI_PHI", os.path.join(self.data_dir, "hoi_phi.json")),
         ]
         for item in self.patches:
             item.start()
@@ -189,6 +198,84 @@ class CoreTest(unittest.TestCase):
         self.assertTrue(ql_sk.diem_danh("SK01", "TV001", ql_tv)[0])
         self.assertFalse(ql_sk.diem_danh("SK01", "TV001", ql_tv)[0])
         self.assertEqual(ql_tv.tim_theo_ma("TV001").diem_hoat_dong, 20)
+
+    def test_thanh_vien_regex_hop_le_va_trung_ma(self):
+        ql_tv = QuanLyThanhVien()
+        ok, _ = QuanLyThanhVien.kiem_tra_hop_le(
+            "TV001", "Nguyen Van A", "a@huit.edu.vn", "0901234567"
+        )
+        self.assertTrue(ok)
+        self.assertTrue(
+            ql_tv.them(
+                ThanhVien("TV001", "Nguyen Van A", "a@huit.edu.vn", "0901234567", "Ban Chuyen Mon")
+            )[0]
+        )
+        self.assertFalse(
+            ql_tv.them(
+                ThanhVien("TV001", "Nguoi Khac", "b@huit.edu.vn", "0912345678", "Ban Su Kien")
+            )[0]
+        )
+
+    def test_thanh_vien_cap_nhat_va_xoa(self):
+        ql_tv = QuanLyThanhVien()
+        ql_tv.them(
+            ThanhVien("TV001", "Nguyen Van A", "a@huit.edu.vn", "0901234567", "Ban Chuyen Mon")
+        )
+        ok, _ = ql_tv.cap_nhat(
+            "TV001", "Nguyen Van B", "b@huit.edu.vn", "0912345678", "Ban Su Kien", "Truong ban"
+        )
+        self.assertTrue(ok)
+        tv = ql_tv.tim_theo_ma("TV001")
+        self.assertEqual(tv.ho_ten, "Nguyen Van B")
+        self.assertEqual(tv.chuc_vu, "Truong ban")
+        ql_tv.xoa("TV001")
+        self.assertIsNone(ql_tv.tim_theo_ma("TV001"))
+
+    def test_tai_khoan_dang_nhap_va_doi_mat_khau(self):
+        ql_tk = QuanLyTaiKhoan()
+        tk_obj, _ = ql_tk.dang_nhap("admin", "123456", "Admin")
+        self.assertIsNotNone(tk_obj)
+        self.assertIsNone(ql_tk.dang_nhap("admin", "123456", "SinhVien")[0])
+        ok, _ = ql_tk.doi_mat_khau("admin", "123456", "abcdef")
+        self.assertTrue(ok)
+        self.assertIsNotNone(ql_tk.dang_nhap("admin", "abcdef", "Admin")[0])
+
+    def test_thong_ke_top_thanh_vien_va_su_kien(self):
+        ql_tv = FakeQuanLyThanhVien()
+        ql_tv.ds_tv = [
+            FakeThanhVien("TV001", "A", 30),
+            FakeThanhVien("TV002", "B", 50),
+        ]
+        ql_sk = QuanLySuKien()
+        ql_sk.ds_sk = [
+            SuKien("SK01", "Su kien A", "12/12/2026", "A", 10),
+            SuKien("SK02", "Su kien B", "13/12/2026", "B", 10),
+        ]
+        ql_sk.ds_dk = [
+            DangKySuKien("SK01", "TV001"),
+            DangKySuKien("SK01", "TV002"),
+            DangKySuKien("SK02", "TV001"),
+        ]
+        thong_ke = ThongKeHoatDong(ql_tv, ql_sk)
+        self.assertEqual(thong_ke.top_thanh_vien_tich_cuc()[0].ma_dinh_danh, "TV002")
+        self.assertEqual(thong_ke.top_su_kien_dong_nguoi()[0], ("Su kien A", 2))
+
+    def test_xoa_thanh_vien_day_du_tham_chieu(self):
+        ql_tv = QuanLyThanhVien()
+        ql_tv.them(
+            ThanhVien("TV001", "Nguyen Van A", "a@huit.edu.vn", "0901234567", "Ban Chuyen Mon")
+        )
+        LuuTruJSON.ghi_file(
+            su_kien.FILE_DANG_KY,
+            [{"ma_sk": "SK01", "ma_tv": "TV001", "da_diem_danh": False}],
+        )
+        LuuTruJSON.ghi_file(
+            ban_va_quyen.FILE_HOI_PHI,
+            [{"ma_phieu": "HP01", "ma_tv": "TV001", "ten_tv": "A", "so_tien": 10000, "ngay_thu": "12/12/2026", "trang_thai": "Da dong"}],
+        )
+        ql_tv.xoa("TV001")
+        self.assertEqual(LuuTruJSON.doc_file(su_kien.FILE_DANG_KY, []), [])
+        self.assertEqual(LuuTruJSON.doc_file(ban_va_quyen.FILE_HOI_PHI, []), [])
 
 
 if __name__ == "__main__":

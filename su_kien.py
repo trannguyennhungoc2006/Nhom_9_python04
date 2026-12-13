@@ -3,26 +3,25 @@ import re
 import ssl
 import json
 import random
+from datetime import datetime
 import tkinter as tk
 import urllib.error
 import urllib.request
 from tkinter import messagebox, simpledialog, ttk
 
-from ban_va_quyen import FILE_DANG_KY, FILE_SU_KIEN, FILE_TIN_TUC, LuuTruJSON
-
-import subprocess
-import sys
+from ban_va_quyen import (
+    FILE_DANG_KY,
+    FILE_SU_KIEN,
+    FILE_TIN_TUC,
+    LuuTruJSON,
+    ghi_nhat_ky,
+)
 
 try:
     from tkcalendar import DateEntry
     CO_CALENDAR = True
 except ImportError:
-    try:
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "tkcalendar"])
-        from tkcalendar import DateEntry
-        CO_CALENDAR = True
-    except Exception:
-        CO_CALENDAR = False
+    CO_CALENDAR = False
 
 
 
@@ -77,22 +76,68 @@ class QuanLySuKien:
                 return sk
         return None
 
+    @staticmethod
+    def ngay_hop_le(ngay):
+        try:
+            datetime.strptime(ngay, "%d/%m/%Y")
+        except (TypeError, ValueError):
+            return False
+        return True
+
+    @staticmethod
+    def kiem_tra_su_kien_hop_le(ma, ten, ngay, dia_diem, diem):
+        if not re.match(r"^SK\d{2,}$", ma or ""):
+            return False, "Mã sự kiện phải bắt đầu bằng SK và có ít nhất 2 chữ số (VD: SK01)!"
+        if not ten or not ten.strip():
+            return False, "Tên sự kiện không được để trống!"
+        if not QuanLySuKien.ngay_hop_le(ngay):
+            return False, "Ngày tổ chức không hợp lệ; vui lòng nhập theo dạng dd/mm/yyyy!"
+        if not dia_diem or not dia_diem.strip():
+            return False, "Địa điểm không được để trống!"
+        try:
+            diem = int(diem)
+        except (TypeError, ValueError):
+            return False, "Điểm cộng phải là số nguyên không âm!"
+        if diem < 0:
+            return False, "Điểm cộng phải là số nguyên không âm!"
+        return True, ""
+
     def them_su_kien(self, sk):
+        ok, err = self.kiem_tra_su_kien_hop_le(
+            sk.ma_sk,
+            sk.ten_sk,
+            sk.ngay_to_chuc,
+            sk.dia_diem,
+            sk.diem_cong,
+        )
+        if not ok:
+            return False, err
         if self.tim_sk(sk.ma_sk):
             return False, "Trùng mã sự kiện!"
         self.ds_sk.append(sk)
         self.luu_du_lieu()
+        ghi_nhat_ky("event_created", chi_tiet=sk.ma_sk)
         return True, "Tạo sự kiện thành công!"
 
     def cap_nhat_su_kien(self, ma_sk, ten_sk, ngay_to_chuc, dia_diem, diem_cong):
         sk = self.tim_sk(ma_sk)
         if not sk:
             return False, "Không tìm thấy sự kiện!"
+        ok, err = self.kiem_tra_su_kien_hop_le(
+            ma_sk,
+            ten_sk,
+            ngay_to_chuc,
+            dia_diem,
+            diem_cong,
+        )
+        if not ok:
+            return False, err
         sk.ten_sk = ten_sk
         sk.ngay_to_chuc = ngay_to_chuc
         sk.dia_diem = dia_diem
         sk.diem_cong = int(diem_cong)
         self.luu_du_lieu()
+        ghi_nhat_ky("event_updated", chi_tiet=ma_sk)
         return True, "Cập nhật sự kiện thành công!"
 
     def xoa_su_kien(self, ma_sk):
@@ -101,6 +146,7 @@ class QuanLySuKien:
         self.ds_sk = [sk for sk in self.ds_sk if sk.ma_sk != ma_sk]
         self.ds_dk = [dk for dk in self.ds_dk if dk.ma_sk != ma_sk]
         self.luu_du_lieu()
+        ghi_nhat_ky("event_deleted", chi_tiet=ma_sk)
         return True, "Xóa sự kiện và đăng ký liên quan thành công!"
 
     def dang_ky(self, ma_sk, ma_tv, ql_tv):
@@ -127,6 +173,7 @@ class QuanLySuKien:
                 tv.diem_hoat_dong += sk.diem_cong
                 self.luu_du_lieu()
                 ql_tv.luu_du_lieu()
+                ghi_nhat_ky("event_attendance", chi_tiet=f"{ma_sk}:{ma_tv}")
                 return True, f"Đã điểm danh {tv.ho_ten} (+{sk.diem_cong} điểm HĐ)!"
         return False, "Thành viên chưa đăng ký sự kiện này!"
 
@@ -142,7 +189,7 @@ class QuanLySuKien:
 
     @staticmethod
     def crawl_tin_tuc_api():
-        ctx = ssl._create_unverified_context()
+        ctx = ssl.create_default_context()
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         }

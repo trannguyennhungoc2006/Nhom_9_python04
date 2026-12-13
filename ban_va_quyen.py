@@ -1,13 +1,20 @@
 import hashlib
 import json
+import logging
 import os
 import shutil
+import sys
+import tempfile
 import tkinter as tk
 from datetime import datetime
 from tkinter import messagebox, ttk
 
-THU_MUC_DATA = "data"
+THU_MUC_GOC = os.path.dirname(
+    os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__)
+)
+THU_MUC_DATA = os.path.join(THU_MUC_GOC, "data")
 THU_MUC_BACKUP = os.path.join(THU_MUC_DATA, "backup")
+FILE_NHAT_KY = os.path.join(THU_MUC_DATA, "nhat_ky_hoat_dong.log")
 FILE_TAI_KHOAN = os.path.join(THU_MUC_DATA, "tai_khoan.json")
 FILE_THANH_VIEN = os.path.join(THU_MUC_DATA, "thanh_vien.json")
 FILE_SU_KIEN = os.path.join(THU_MUC_DATA, "su_kien.json")
@@ -19,6 +26,29 @@ FILE_BAN = os.path.join(THU_MUC_DATA, "ban.json")
 DANH_SACH_BAN = ["Ban Chuyên Môn", "Ban Sự Kiện", "Ban Truyền Thông", "Ban Hậu Cần"]
 
 
+def ghi_nhat_ky(su_kien, ten_dang_nhap="system", chi_tiet=""):
+    os.makedirs(os.path.dirname(FILE_NHAT_KY), exist_ok=True)
+    logger = logging.getLogger("quan_ly_clb")
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+
+    duong_dan_log = os.path.abspath(FILE_NHAT_KY)
+    if not any(
+        getattr(handler, "baseFilename", None) == duong_dan_log
+        for handler in logger.handlers
+    ):
+        handler = logging.FileHandler(duong_dan_log, encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(asctime)s | %(message)s"))
+        logger.addHandler(handler)
+
+    logger.info(
+        "action=%s user=%s detail=%s",
+        su_kien,
+        ten_dang_nhap or "-",
+        chi_tiet.replace("\n", " "),
+    )
+
+
 class LuuTruJSON:
     @staticmethod
     def doc_file(duong_dan, mac_dinh):
@@ -27,7 +57,12 @@ class LuuTruJSON:
             return mac_dinh
         try:
             with open(duong_dan, "r", encoding="utf-8") as f:
-                return json.load(f)
+                du_lieu = json.load(f)
+            if isinstance(mac_dinh, list) and not isinstance(du_lieu, list):
+                return mac_dinh
+            if isinstance(mac_dinh, list):
+                du_lieu = [item for item in du_lieu if isinstance(item, dict)]
+            return du_lieu
         except (json.JSONDecodeError, OSError):
             return mac_dinh
 
@@ -35,16 +70,84 @@ class LuuTruJSON:
     def ghi_file(duong_dan, du_lieu):
         os.makedirs(os.path.dirname(duong_dan), exist_ok=True)
         os.makedirs(THU_MUC_BACKUP, exist_ok=True)
+        tep_tam = None
         try:
             if os.path.exists(duong_dan):
                 ten_file = os.path.basename(duong_dan)
                 shutil.copy2(duong_dan, os.path.join(THU_MUC_BACKUP, f"bak_{ten_file}"))
-            with open(duong_dan, "w", encoding="utf-8") as f:
+            fd, tep_tam = tempfile.mkstemp(
+                prefix=".write_",
+                suffix=".tmp",
+                dir=os.path.dirname(os.path.abspath(duong_dan)),
+            )
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
                 json.dump(du_lieu, f, ensure_ascii=False, indent=4)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tep_tam, duong_dan)
+            tep_tam = None
             return True
         except OSError as e:
+            if tep_tam and os.path.exists(tep_tam):
+                try:
+                    os.remove(tep_tam)
+                except OSError:
+                    pass
             messagebox.showerror("Lỗi ghi tệp", f"Không thể lưu {duong_dan}: {e}")
             return False
+
+    @staticmethod
+    def khoi_phuc_file(duong_dan, duong_dan_sao_luu):
+        try:
+            with open(duong_dan_sao_luu, "r", encoding="utf-8") as f:
+                du_lieu = json.load(f)
+        except (json.JSONDecodeError, OSError) as e:
+            return False, f"Không thể đọc file sao lưu: {e}"
+
+        if not isinstance(du_lieu, list) or any(
+            not isinstance(item, dict) for item in du_lieu
+        ):
+            return False, "File sao lưu phải chứa danh sách các bản ghi JSON."
+
+        thu_muc_dich = os.path.dirname(os.path.abspath(duong_dan))
+        tep_tam = None
+        try:
+            os.makedirs(thu_muc_dich, exist_ok=True)
+            if os.path.exists(duong_dan):
+                os.makedirs(THU_MUC_BACKUP, exist_ok=True)
+                ten_luu_tru = (
+                    f"bak_{os.path.basename(duong_dan)}_"
+                    f"{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}"
+                )
+                shutil.copy2(
+                    duong_dan,
+                    os.path.join(THU_MUC_BACKUP, ten_luu_tru),
+                )
+
+            fd, tep_tam = tempfile.mkstemp(
+                prefix=".restore_",
+                suffix=".tmp",
+                dir=thu_muc_dich,
+            )
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(du_lieu, f, ensure_ascii=False, indent=4)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tep_tam, duong_dan)
+        except OSError as e:
+            if tep_tam and os.path.exists(tep_tam):
+                try:
+                    os.remove(tep_tam)
+                except OSError as cleanup_error:
+                    return (
+                        False,
+                        f"Không thể khôi phục dữ liệu: {e}. "
+                        f"Không xóa được file tạm {tep_tam}: {cleanup_error}",
+                    )
+            return False, f"Không thể khôi phục dữ liệu: {e}"
+
+        ghi_nhat_ky("restore_json", chi_tiet=os.path.basename(duong_dan))
+        return True, f"Đã khôi phục dữ liệu từ {os.path.basename(duong_dan_sao_luu)}."
 
 
 class Nguoi:
@@ -143,6 +246,14 @@ class QuanLyBan:
         ban_cu = ban.ten_ban, ban.mo_ta
         ban.ten_ban, ban.mo_ta = ten_moi, mo_ta
         if self.luu_du_lieu():
+            danh_sach_tv = LuuTruJSON.doc_file(FILE_THANH_VIEN, [])
+            da_thay_doi_tv = False
+            for tv in danh_sach_tv:
+                if tv.get("ban") == ten_cu:
+                    tv["ban"] = ten_moi
+                    da_thay_doi_tv = True
+            if da_thay_doi_tv:
+                LuuTruJSON.ghi_file(FILE_THANH_VIEN, danh_sach_tv)
             return True, "Cập nhật ban thành công!"
         ban.ten_ban, ban.mo_ta = ban_cu
         self.luu_du_lieu()
@@ -154,6 +265,9 @@ class QuanLyBan:
             return False, "Không tìm thấy ban cần xóa!"
         if len(self.ds_ban) <= 1:
             return False, "Phải giữ ít nhất một ban!"
+        danh_sach_tv = LuuTruJSON.doc_file(FILE_THANH_VIEN, [])
+        if any(tv.get("ban") == ten_ban for tv in danh_sach_tv):
+            return False, "Không thể xóa ban đang được gán cho thành viên!"
         self.ds_ban.remove(ban)
         if self.luu_du_lieu():
             return True, "Xóa ban thành công!"
@@ -203,8 +317,11 @@ class QuanLyTaiKhoan:
         for tk_obj in self.ds_tk:
             if tk_obj.ten_dang_nhap == ten_dn and tk_obj.mat_khau_hash == mk_hash:
                 if tk_obj.vai_tro != vai_tro_chon:
+                    ghi_nhat_ky("login_failed", ten_dn, "role_mismatch")
                     return None, f"Tài khoản này thuộc quyền {tk_obj.vai_tro}, không khớp quyền bạn đang chọn!"
+                ghi_nhat_ky("login_success", ten_dn, tk_obj.vai_tro)
                 return tk_obj, "Đăng nhập thành công!"
+        ghi_nhat_ky("login_failed", ten_dn, "invalid_credentials")
         return None, "Sai tên đăng nhập hoặc mật khẩu!"
 
     def dang_ky_sinh_vien(self, ten_dn, mat_khau):
@@ -215,6 +332,7 @@ class QuanLyTaiKhoan:
             return False, "Tên đăng nhập đã tồn tại!"
         self.ds_tk.append(TaiKhoan(ten_dn, TaiKhoan.bam_mat_khau(mat_khau), "SinhVien"))
         self.luu_du_lieu()
+        ghi_nhat_ky("account_registered", ten_dn, "SinhVien")
         return True, "Đăng ký tài khoản Sinh viên thành công!"
 
     def doi_mat_khau(self, ten_dn, mk_cu, mk_moi):
@@ -226,6 +344,7 @@ class QuanLyTaiKhoan:
                     return False, "Mật khẩu cũ không đúng!"
                 t.mat_khau_hash = TaiKhoan.bam_mat_khau(mk_moi)
                 self.luu_du_lieu()
+                ghi_nhat_ky("password_changed", ten_dn)
                 return True, "Đổi mật khẩu thành công!"
         return False, "Không tìm thấy tài khoản!"
 
@@ -235,7 +354,10 @@ class KhoanThuHoiPhi:
         self.ma_phieu = ma_phieu
         self.ma_tv = ma_tv
         self.ten_tv = ten_tv
-        self.so_tien = float(so_tien)
+        try:
+            self.so_tien = float(so_tien)
+        except (TypeError, ValueError):
+            self.so_tien = 0.0
         self.ngay_thu = ngay_thu
         self.trang_thai = trang_thai
 
@@ -265,6 +387,14 @@ class QuanLyHoiPhi:
     def them_phieu(self, phieu):
         if any(p.ma_phieu == phieu.ma_phieu for p in self.ds_hp):
             return False, "Mã phiếu thu đã tồn tại!"
+        if not phieu.ma_phieu or not phieu.ma_tv:
+            return False, "Mã phiếu và mã thành viên không được để trống!"
+        if phieu.so_tien <= 0:
+            return False, "Số tiền phải là số dương!"
+        try:
+            datetime.strptime(phieu.ngay_thu, "%d/%m/%Y")
+        except (TypeError, ValueError):
+            return False, "Ngày thu không hợp lệ!"
         self.ds_hp.append(phieu)
         self.luu_du_lieu()
         return True, "Đã thêm phiếu thu hội phí!"
@@ -283,9 +413,17 @@ class QuanLyHoiPhi:
         phieu = self.tim_phieu(ma_phieu)
         if not phieu:
             return False, "Không tìm thấy phiếu thu!"
+        try:
+            so_tien = float(so_tien)
+        except (TypeError, ValueError):
+            return False, "Số tiền không hợp lệ!"
+        if so_tien <= 0:
+            return False, "Số tiền phải là số dương!"
+        if not ma_tv:
+            return False, "Mã thành viên không được để trống!"
         phieu.ma_tv = ma_tv
         phieu.ten_tv = ten_tv
-        phieu.so_tien = float(so_tien)
+        phieu.so_tien = so_tien
         phieu.trang_thai = trang_thai
         self.luu_du_lieu()
         return True, "Cập nhật phiếu thu thành công!"

@@ -100,8 +100,19 @@ class QuanLyThanhVien:
     def xoa(self, ma):
         da_ton_tai = self.tim_theo_ma(ma) is not None
         self.ds_tv = [tv for tv in self.ds_tv if tv.ma_dinh_danh != ma]
-        self.luu_du_lieu()
         if da_ton_tai:
+            self.luu_du_lieu()
+
+            dang_ky = LuuTruJSON.doc_file(FILE_DANG_KY, [])
+            dang_ky_conlai = [dk for dk in dang_ky if dk.get("ma_tv") != ma]
+            if len(dang_ky_conlai) != len(dang_ky):
+                LuuTruJSON.ghi_file(FILE_DANG_KY, dang_ky_conlai)
+
+            hoi_phi = LuuTruJSON.doc_file(FILE_HOI_PHI, [])
+            hoi_phi_conlai = [phieu for phieu in hoi_phi if phieu.get("ma_tv") != ma]
+            if len(hoi_phi_conlai) != len(hoi_phi):
+                LuuTruJSON.ghi_file(FILE_HOI_PHI, hoi_phi_conlai)
+
             ghi_nhat_ky("member_deleted", chi_tiet=ma)
 
 
