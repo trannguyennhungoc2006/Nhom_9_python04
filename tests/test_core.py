@@ -1,3 +1,5 @@
+import json
+import logging
 import os
 import tempfile
 import unittest
@@ -8,6 +10,7 @@ import su_kien
 from ban_va_quyen import (
     BanPhuTrach,
     KhoanThuHoiPhi,
+    LuuTruJSON,
     QuanLyBan,
     QuanLyHoiPhi,
 )
@@ -41,6 +44,7 @@ class CoreTest(unittest.TestCase):
 
         self.patches = [
             patch.object(ban_va_quyen, "THU_MUC_BACKUP", os.path.join(self.data_dir, "backup")),
+            patch.object(ban_va_quyen, "FILE_NHAT_KY", os.path.join(self.data_dir, "activity.log")),
             patch.object(ban_va_quyen, "FILE_BAN", os.path.join(self.data_dir, "ban.json")),
             patch.object(ban_va_quyen, "FILE_HOI_PHI", os.path.join(self.data_dir, "hoi_phi.json")),
             patch.object(su_kien, "FILE_SU_KIEN", os.path.join(self.data_dir, "su_kien.json")),
@@ -53,7 +57,44 @@ class CoreTest(unittest.TestCase):
         for item in reversed(self.patches):
             item.stop()
         ban_va_quyen.DANH_SACH_BAN[:] = self.original_ban
+        logger = logging.getLogger("quan_ly_clb")
+        for handler in logger.handlers[:]:
+            logger.removeHandler(handler)
+            handler.close()
         self.tmp.cleanup()
+
+    def test_khoi_phuc_json_va_luu_ban_hien_tai(self):
+        target = os.path.join(self.data_dir, "members.json")
+        backup = os.path.join(self.data_dir, "bak_members.json")
+        with open(target, "w", encoding="utf-8") as f:
+            json.dump([{"ma": "cu"}], f)
+        with open(backup, "w", encoding="utf-8") as f:
+            json.dump([{"ma": "backup"}], f)
+
+        ok, _ = LuuTruJSON.khoi_phuc_file(target, backup)
+
+        self.assertTrue(ok)
+        with open(target, "r", encoding="utf-8") as f:
+            self.assertEqual(json.load(f), [{"ma": "backup"}])
+        archives = [
+            name for name in os.listdir(os.path.join(self.data_dir, "backup"))
+            if name.startswith("bak_members.json_")
+        ]
+        self.assertEqual(len(archives), 1)
+
+    def test_khoi_phuc_tu_choi_json_sai_dinh_dang_khong_ghi_de(self):
+        target = os.path.join(self.data_dir, "members.json")
+        backup = os.path.join(self.data_dir, "bad.json")
+        with open(target, "w", encoding="utf-8") as f:
+            json.dump([{"ma": "cu"}], f)
+        with open(backup, "w", encoding="utf-8") as f:
+            f.write("{invalid json")
+
+        ok, _ = LuuTruJSON.khoi_phuc_file(target, backup)
+
+        self.assertFalse(ok)
+        with open(target, "r", encoding="utf-8") as f:
+            self.assertEqual(json.load(f), [{"ma": "cu"}])
 
     def test_ban_khoi_tao_mac_dinh_va_them(self):
         ql_ban = QuanLyBan()
@@ -92,6 +133,23 @@ class CoreTest(unittest.TestCase):
         sk = SuKien("SK01", "Test", "12/12/2026", "A", 10)
         self.assertTrue(ql_sk.them_su_kien(sk)[0])
         self.assertFalse(ql_sk.them_su_kien(sk)[0])
+
+    def test_su_kien_tu_choi_ngay_khong_ton_tai(self):
+        ql_sk = QuanLySuKien()
+        ok, _ = ql_sk.them_su_kien(SuKien("SK01", "Test", "31/02/2026", "A", 10))
+        self.assertFalse(ok)
+        self.assertEqual(ql_sk.ds_sk, [])
+
+    def test_cap_nhat_su_kien_giu_nguyen_ngay_khi_ngay_moi_sai(self):
+        ql_sk = QuanLySuKien()
+        ql_sk.them_su_kien(SuKien("SK01", "Test", "12/12/2026", "A", 10))
+
+        ok, _ = ql_sk.cap_nhat_su_kien(
+            "SK01", "Test mới", "31/02/2026", "B", 20
+        )
+
+        self.assertFalse(ok)
+        self.assertEqual(ql_sk.tim_sk("SK01").ngay_to_chuc, "12/12/2026")
 
     def test_su_kien_cap_nhat_va_xoa(self):
         ql_sk = QuanLySuKien()
