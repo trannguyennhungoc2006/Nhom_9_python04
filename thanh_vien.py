@@ -1,17 +1,26 @@
 import re
+import os
 import tkinter as tk
-from tkinter import messagebox, simpledialog, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from ban_va_quyen import (
     DANH_SACH_BAN,
+    FILE_BAN,
+    FILE_DANG_KY,
+    FILE_HOI_PHI,
+    FILE_SU_KIEN,
+    FILE_TAI_KHOAN,
+    FILE_TIN_TUC,
     FILE_THANH_VIEN,
     LuuTruJSON,
     Nguoi,
     QuanLyBan,
     QuanLyHoiPhi,
+    THU_MUC_BACKUP,
     TabBanAdmin,
     TabHoiPhiAdmin,
     TabHoiPhiSinhVien,
+    ghi_nhat_ky,
 )
 
 
@@ -71,6 +80,7 @@ class QuanLyThanhVien:
             return False, "Trùng mã thành viên!"
         self.ds_tv.append(tv)
         self.luu_du_lieu()
+        ghi_nhat_ky("member_created", chi_tiet=tv.ma_dinh_danh)
         return True, "Thêm thành viên thành công!"
 
     def cap_nhat(self, ma, ten, email, sdt, ban, chuc_vu):
@@ -80,11 +90,15 @@ class QuanLyThanhVien:
         tv.ho_ten, tv.email, tv.sdt = ten, email, sdt
         tv.ban, tv.chuc_vu = ban, chuc_vu
         self.luu_du_lieu()
+        ghi_nhat_ky("member_updated", chi_tiet=ma)
         return True, "Cập nhật thành công!"
 
     def xoa(self, ma):
+        da_ton_tai = self.tim_theo_ma(ma) is not None
         self.ds_tv = [tv for tv in self.ds_tv if tv.ma_dinh_danh != ma]
         self.luu_du_lieu()
+        if da_ton_tai:
+            ghi_nhat_ky("member_deleted", chi_tiet=ma)
 
 
 class MemberCard(tk.Frame):
@@ -359,6 +373,7 @@ class GiaoDienAdmin(tk.Tk):
         menubar = tk.Menu(self)
         m_sys = tk.Menu(menubar, tearoff=0)
         m_sys.add_command(label="Đổi mật khẩu", command=self.doi_mat_khau)
+        m_sys.add_command(label="Khôi phục dữ liệu JSON...", command=self.khoi_phuc_du_lieu)
         m_sys.add_command(label="Đăng xuất", command=self.dang_xuat)
         m_sys.add_separator()
         m_sys.add_command(label="Thoát", command=self.thoat)
@@ -379,6 +394,61 @@ class GiaoDienAdmin(tk.Tk):
             return
         ok, msg = self.ql_tk.doi_mat_khau(self.tai_khoan.ten_dang_nhap, cu, moi)
         messagebox.showinfo("Kết quả", msg) if ok else messagebox.showerror("Lỗi", msg)
+
+    def khoi_phuc_du_lieu(self):
+        duong_dan_sao_luu = filedialog.askopenfilename(
+            parent=self,
+            title="Chọn file JSON sao lưu",
+            initialdir=THU_MUC_BACKUP,
+            filetypes=[("File JSON sao lưu", "bak_*.json")],
+        )
+        if not duong_dan_sao_luu:
+            return
+
+        ten_file = os.path.basename(duong_dan_sao_luu)
+        if not ten_file.startswith("bak_"):
+            messagebox.showerror("Lỗi", "File đã chọn không phải file sao lưu.")
+            return
+        ten_goc = ten_file[4:]
+        cac_file_du_lieu = {
+            os.path.basename(duong_dan): duong_dan
+            for duong_dan in (
+                FILE_TAI_KHOAN,
+                FILE_THANH_VIEN,
+                FILE_SU_KIEN,
+                FILE_DANG_KY,
+                FILE_HOI_PHI,
+                FILE_TIN_TUC,
+                FILE_BAN,
+            )
+        }
+        duong_dan_dich = cac_file_du_lieu.get(ten_goc)
+        if not duong_dan_dich:
+            messagebox.showerror(
+                "Lỗi",
+                "Tên file sao lưu không khớp với dữ liệu JSON của ứng dụng.",
+            )
+            return
+
+        if not messagebox.askyesno(
+            "Xác nhận khôi phục",
+            f"Khôi phục {ten_goc} từ bản sao lưu?\n"
+            "Dữ liệu hiện tại sẽ được lưu thành một bản sao lưu khác.",
+            parent=self,
+        ):
+            return
+
+        ok, msg = LuuTruJSON.khoi_phuc_file(duong_dan_dich, duong_dan_sao_luu)
+        if not ok:
+            messagebox.showerror("Khôi phục thất bại", msg)
+            return
+
+        messagebox.showinfo("Khôi phục thành công", msg)
+        if duong_dan_dich == FILE_TAI_KHOAN:
+            self.destroy()
+            self.on_logout()
+            return
+        self.lam_moi_tat_ca()
 
     def dang_xuat(self):
         if messagebox.askyesno("Đăng xuất", "Quay lại màn hình đăng nhập?"):
