@@ -39,6 +39,16 @@ Khi chạy lần đầu, ứng dụng tạo sẵn:
 - Lấy tin từ website/RSS bên ngoài và lưu vào JSON.
 - Sao lưu dữ liệu JSON trước khi ghi; quản trị viên có thể chọn **Hệ thống → Khôi phục dữ liệu JSON...** để phục hồi. Dữ liệu hiện tại được lưu thành bản sao lưu trước khi khôi phục.
 - Ghi nhật ký đăng nhập, đổi mật khẩu và một số thao tác quản lý vào `data/nhat_ky_hoat_dong.log`.
+- Dữ liệu JSON được ghi qua file tạm và thay thế an toàn; file cũ được sao lưu trước khi ghi hoặc khôi phục.
+- Khi xóa thành viên, ứng dụng đồng thời xóa đăng ký sự kiện và phiếu hội phí liên quan để tránh dữ liệu mồ côi.
+- Không cho phép xóa ban khi vẫn còn thành viên đang thuộc ban đó.
+
+## Nguồn dữ liệu bên ngoài
+
+- Trang tin HUIT: `https://huit.edu.vn/tin-tuc`
+- RSS Giáo dục VnExpress: `https://vnexpress.net/rss/giao-duc.rss`
+
+Chức năng crawl tuân thủ thời gian chờ kết nối, xử lý lỗi mạng và lưu kết quả đã làm sạch vào `data/tin_tuc_api.json`.
 
 ## Tạo ứng dụng Windows
 
@@ -61,6 +71,8 @@ Chép toàn bộ thư mục `dist\QuanLyCLB` sang máy khác (không chỉ chép
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+Hiện tại bộ kiểm thử có ít nhất 19 trường hợp cho khôi phục JSON, quản lý ban, hội phí, sự kiện, đăng ký/điểm danh, tài khoản, thành viên và thống kê.
 
 ## Cấu trúc mã nguồn
 
