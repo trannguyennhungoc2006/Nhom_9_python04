@@ -38,14 +38,18 @@ class ThanhVien(Nguoi):
 
     @classmethod
     def from_dict(cls, d):
+        try:
+            diem = max(0, int(d.get("diem_hoat_dong", 0)))
+        except (TypeError, ValueError):
+            diem = 0
         return cls(
-            d["ma_dinh_danh"],
-            d["ho_ten"],
-            d["email"],
-            d["sdt"],
+            str(d.get("ma_dinh_danh", "")).strip().upper(),
+            str(d.get("ho_ten", "")).strip(),
+            str(d.get("email", "")).strip(),
+            str(d.get("sdt", "")).strip(),
             d.get("ban", DANH_SACH_BAN[0]),
             d.get("chuc_vu", "Thành viên"),
-            d.get("diem_hoat_dong", 0),
+            diem,
         )
 
 
