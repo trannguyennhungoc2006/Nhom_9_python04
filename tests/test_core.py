@@ -36,7 +36,7 @@ class FakeQuanLyThanhVien:
         return next((tv for tv in self.ds_tv if tv.ma_dinh_danh == ma), None)
 
     def luu_du_lieu(self):
-        pass
+        return True
 
 
 class CoreTest(unittest.TestCase):
@@ -58,6 +58,8 @@ class CoreTest(unittest.TestCase):
             patch.object(thanh_vien, "FILE_THANH_VIEN", os.path.join(self.data_dir, "thanh_vien.json")),
             patch.object(thanh_vien, "FILE_DANG_KY", os.path.join(self.data_dir, "dang_ky.json")),
             patch.object(thanh_vien, "FILE_HOI_PHI", os.path.join(self.data_dir, "hoi_phi.json")),
+            patch.object(thanh_vien, "FILE_KHOAN_THU_HOI_PHI", os.path.join(self.data_dir, "khoan_thu.json")),
+            patch.object(thanh_vien, "FILE_GIAO_DICH_HOI_PHI", os.path.join(self.data_dir, "giao_dich.json")),
         ]
         for item in self.patches:
             item.start()
@@ -233,12 +235,13 @@ class CoreTest(unittest.TestCase):
 
     def test_tai_khoan_dang_nhap_va_doi_mat_khau(self):
         ql_tk = QuanLyTaiKhoan()
-        tk_obj, _ = ql_tk.dang_nhap("admin", "123456", "Admin")
+        tk_obj, _ = ql_tk.dang_nhap("admin", "Admin@123", "Admin")
         self.assertIsNotNone(tk_obj)
-        self.assertIsNone(ql_tk.dang_nhap("admin", "123456", "SinhVien")[0])
-        ok, _ = ql_tk.doi_mat_khau("admin", "123456", "abcdef")
+        self.assertIsNone(ql_tk.dang_nhap("admin", "Admin@123", "SinhVien")[0])
+        ok, _ = ql_tk.doi_mat_khau("admin", "Admin@123", "abc123")
         self.assertTrue(ok)
-        self.assertIsNotNone(ql_tk.dang_nhap("admin", "abcdef", "Admin")[0])
+        self.assertIsNotNone(ql_tk.dang_nhap("admin", "abc123", "Admin")[0])
+        self.assertFalse(ql_tk.doi_mat_khau("admin", "abc123", "12345")[0])
 
     def test_thong_ke_top_thanh_vien_va_su_kien(self):
         ql_tv = FakeQuanLyThanhVien()

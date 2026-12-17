@@ -1,1 +1,10 @@
-[]
+[
+    {
+        "ma_phieu": "HP001",
+        "ma_tv": "TV101",
+        "ten_tv": "Nguyễn Phi Long",
+        "so_tien": 100000.0,
+        "ngay_thu": "17/12/2026",
+        "trang_thai": "Chưa đóng"
+    }
+]
