@@ -13,6 +13,7 @@ from ban_va_quyen import (
     FILE_DANG_KY,
     FILE_SU_KIEN,
     FILE_TIN_TUC,
+    FILE_THONG_BAO,
     LuuTruJSON,
     ghi_nhat_ky,
 )
@@ -67,8 +68,15 @@ class QuanLySuKien:
         self.ds_dk = [DangKySuKien.from_dict(x) for x in LuuTruJSON.doc_file(FILE_DANG_KY, [])]
 
     def luu_du_lieu(self):
-        LuuTruJSON.ghi_file(FILE_SU_KIEN, [sk.to_dict() for sk in self.ds_sk])
-        LuuTruJSON.ghi_file(FILE_DANG_KY, [dk.to_dict() for dk in self.ds_dk])
+        du_lieu_sk = LuuTruJSON.doc_file(FILE_SU_KIEN, [])
+        du_lieu_dk = LuuTruJSON.doc_file(FILE_DANG_KY, [])
+        if not LuuTruJSON.ghi_file(FILE_SU_KIEN, [sk.to_dict() for sk in self.ds_sk]):
+            return False
+        if not LuuTruJSON.ghi_file(FILE_DANG_KY, [dk.to_dict() for dk in self.ds_dk]):
+            LuuTruJSON.ghi_file(FILE_SU_KIEN, du_lieu_sk)
+            LuuTruJSON.ghi_file(FILE_DANG_KY, du_lieu_dk)
+            return False
+        return True
 
     def tim_sk(self, ma_sk):
         for sk in self.ds_sk:
@@ -115,7 +123,9 @@ class QuanLySuKien:
         if self.tim_sk(sk.ma_sk):
             return False, "Trùng mã sự kiện!"
         self.ds_sk.append(sk)
-        self.luu_du_lieu()
+        if not self.luu_du_lieu():
+            self.ds_sk.pop()
+            return False, "Không thể lưu sự kiện; thay đổi đã được hoàn tác."
         ghi_nhat_ky("event_created", chi_tiet=sk.ma_sk)
         return True, "Tạo sự kiện thành công!"
 
@@ -132,20 +142,26 @@ class QuanLySuKien:
         )
         if not ok:
             return False, err
+        old = (sk.ten_sk, sk.ngay_to_chuc, sk.dia_diem, sk.diem_cong)
         sk.ten_sk = ten_sk
         sk.ngay_to_chuc = ngay_to_chuc
         sk.dia_diem = dia_diem
         sk.diem_cong = int(diem_cong)
-        self.luu_du_lieu()
+        if not self.luu_du_lieu():
+            sk.ten_sk, sk.ngay_to_chuc, sk.dia_diem, sk.diem_cong = old
+            return False, "Không thể lưu cập nhật sự kiện; thay đổi đã được hoàn tác."
         ghi_nhat_ky("event_updated", chi_tiet=ma_sk)
         return True, "Cập nhật sự kiện thành công!"
 
     def xoa_su_kien(self, ma_sk):
         if not self.tim_sk(ma_sk):
             return False, "Không tìm thấy sự kiện!"
-        self.ds_sk = [sk for sk in self.ds_sk if sk.ma_sk != ma_sk]
-        self.ds_dk = [dk for dk in self.ds_dk if dk.ma_sk != ma_sk]
-        self.luu_du_lieu()
+        old_sk, old_dk = self.ds_sk, self.ds_dk
+        self.ds_sk = [sk for sk in old_sk if sk.ma_sk != ma_sk]
+        self.ds_dk = [dk for dk in old_dk if dk.ma_sk != ma_sk]
+        if not self.luu_du_lieu():
+            self.ds_sk, self.ds_dk = old_sk, old_dk
+            return False, "Không thể xóa sự kiện; dữ liệu đã được hoàn tác."
         ghi_nhat_ky("event_deleted", chi_tiet=ma_sk)
         return True, "Xóa sự kiện và đăng ký liên quan thành công!"
 
@@ -156,8 +172,11 @@ class QuanLySuKien:
             return False, f"Không tìm thấy thành viên {ma_tv}!"
         if any(dk.ma_sk == ma_sk and dk.ma_tv == ma_tv for dk in self.ds_dk):
             return False, "Thành viên này đã đăng ký sự kiện!"
-        self.ds_dk.append(DangKySuKien(ma_sk, ma_tv, False))
-        self.luu_du_lieu()
+        dk = DangKySuKien(ma_sk, ma_tv, False)
+        self.ds_dk.append(dk)
+        if not self.luu_du_lieu():
+            self.ds_dk.remove(dk)
+            return False, "Không thể lưu đăng ký; thao tác đã được hoàn tác."
         return True, "Đăng ký tham gia thành công!"
 
     def diem_danh(self, ma_sk, ma_tv, ql_tv):
@@ -169,10 +188,18 @@ class QuanLySuKien:
             if dk.ma_sk == ma_sk and dk.ma_tv == ma_tv:
                 if dk.da_diem_danh:
                     return False, "Thành viên này đã được điểm danh trước đó!"
+                old_points = tv.diem_hoat_dong
                 dk.da_diem_danh = True
                 tv.diem_hoat_dong += sk.diem_cong
-                self.luu_du_lieu()
-                ql_tv.luu_du_lieu()
+                if not ql_tv.luu_du_lieu():
+                    dk.da_diem_danh = False
+                    tv.diem_hoat_dong = old_points
+                    return False, "Không thể lưu điểm thành viên; điểm danh đã được hoàn tác."
+                if not self.luu_du_lieu():
+                    dk.da_diem_danh = False
+                    tv.diem_hoat_dong = old_points
+                    ql_tv.luu_du_lieu()
+                    return False, "Không thể lưu điểm danh; điểm đã được hoàn tác."
                 ghi_nhat_ky("event_attendance", chi_tiet=f"{ma_sk}:{ma_tv}")
                 return True, f"Đã điểm danh {tv.ho_ten} (+{sk.diem_cong} điểm HĐ)!"
         return False, "Thành viên chưa đăng ký sự kiện này!"
@@ -183,7 +210,9 @@ class QuanLySuKien:
                 if dk.da_diem_danh:
                     return False, "Không thể hủy vì thành viên đã được điểm danh!"
                 self.ds_dk.remove(dk)
-                self.luu_du_lieu()
+                if not self.luu_du_lieu():
+                    self.ds_dk.append(dk)
+                    return False, "Không thể lưu việc hủy đăng ký; thao tác đã được hoàn tác."
                 return True, "Hủy đăng ký sự kiện thành công!"
         return False, "Không tìm thấy đăng ký cần hủy!"
 
@@ -496,10 +525,25 @@ class TabSuKienAdmin(ttk.Frame):
 
     def gui_thong_bao(self):
         sel = self.tree_sk.selection()
-        ten_sk = self.tree_sk.item(sel[0])["values"][1] if sel else "Toàn CLB"
-        nd = simpledialog.askstring("Gửi thông báo", f"Nhập nội dung thông báo ({ten_sk}):")
-        if nd and nd.strip():
-            messagebox.showinfo("Thông báo CLB", f"[ĐÃ PHÁT THÔNG BÁO - {ten_sk}]\n{nd.strip()}")
+        values = self.tree_sk.item(sel[0])["values"] if sel else None
+        ma_sk = values[0] if values else ""
+        ten_sk = values[1] if values else "Toàn CLB"
+        nd = simpledialog.askstring("Gửi thông báo", f"Nhập nội dung thông báo ({ten_sk}):", parent=self)
+        if not nd or not nd.strip():
+            return
+        ds_tb = LuuTruJSON.doc_file(FILE_THONG_BAO, [])
+        ds_tb.append({
+            "id": f"TB{datetime.now().strftime('%Y%m%d%H%M%S%f')}",
+            "ma_sk": ma_sk,
+            "ten_sk": ten_sk,
+            "noi_dung": nd.strip(),
+            "nguoi_gui": "Admin",
+            "thoi_gian": datetime.now().isoformat(timespec="minutes"),
+        })
+        if LuuTruJSON.ghi_file(FILE_THONG_BAO, ds_tb):
+            messagebox.showinfo("Thông báo CLB", f"Đã gửi thông báo trong ứng dụng: {ten_sk}", parent=self)
+        else:
+            messagebox.showerror("Thông báo CLB", "Không thể lưu thông báo. Vui lòng thử lại.", parent=self)
 
     def crawl_api(self):
         ok, msg = QuanLySuKien.crawl_tin_tuc_api()
@@ -507,15 +551,20 @@ class TabSuKienAdmin(ttk.Frame):
 
 
 class TabSuKienSinhVien(ttk.Frame):
-    """Giao diện chỉ xem danh sách sự kiện & người tham gia do Admin đã thêm."""
-    def __init__(self, master, ql_sk, ql_tv):
+    """Sinh viên xem sự kiện và chỉ quản lý đăng ký gắn với hồ sơ của mình."""
+    def __init__(self, master, ql_sk, ql_tv, ma_tv=None):
         super().__init__(master, padding=10)
         self.ql_sk = ql_sk
         self.ql_tv = ql_tv
+        self.ma_tv = ma_tv
 
         frm_top = ttk.Frame(self)
         frm_top.pack(fill="x", pady=(0, 8))
-        ttk.Label(frm_top, text="Danh sách Sự kiện CLB (Chế độ chỉ xem)", font=("Arial", 10, "bold")).pack(side="left")
+        ttk.Label(frm_top, text="Sự kiện CLB và đăng ký cá nhân", font=("Arial", 10, "bold")).pack(side="left")
+        self.btn_huy = ttk.Button(frm_top, text="Hủy đăng ký", command=self.huy_dang_ky)
+        self.btn_huy.pack(side="right", padx=4)
+        self.btn_dang_ky = ttk.Button(frm_top, text="Đăng ký sự kiện", command=self.dang_ky)
+        self.btn_dang_ky.pack(side="right", padx=4)
         ttk.Button(frm_top, text="Xem mã QR theo Mã TV", command=self.xem_qr).pack(side="right", padx=4)
         ttk.Button(frm_top, text="Xem Tin tức API đã lưu", command=self.xem_tin_tuc).pack(side="right", padx=4)
 
@@ -542,24 +591,71 @@ class TabSuKienSinhVien(ttk.Frame):
         for i in self.tree_dk.get_children():
             self.tree_dk.delete(i)
         sel = self.tree_sk.selection()
-        if not sel:
+        if not sel or not self.ma_tv:
             return
         ma_sk = self.tree_sk.item(sel[0])["values"][0]
         for dk in self.ql_sk.ds_dk:
+            if self.ma_tv and dk.ma_tv != self.ma_tv:
+                continue
             if dk.ma_sk == ma_sk:
                 tv = self.ql_tv.tim_theo_ma(dk.ma_tv)
                 ten = tv.ho_ten if tv else "---"
                 self.tree_dk.insert("", "end", values=(dk.ma_tv, ten, "Đã điểm danh" if dk.da_diem_danh else "Chưa điểm danh"))
 
-    def xem_qr(self):
-        ma = simpledialog.askstring("Xem mã QR", "Nhập Mã thành viên (VD: TV001):")
-        if not ma:
+    def dang_ky(self):
+        if not self.ma_tv:
+            messagebox.showwarning("Hồ sơ chưa liên kết", "Tài khoản chưa được liên kết với hồ sơ thành viên. Vui lòng liên hệ Admin.", parent=self)
             return
-        tv = self.ql_tv.tim_theo_ma(ma.strip().upper())
+        sel = self.tree_sk.selection()
+        if not sel:
+            messagebox.showwarning("Chọn sự kiện", "Hãy chọn sự kiện muốn đăng ký.", parent=self)
+            return
+        ma_sk = self.tree_sk.item(sel[0])["values"][0]
+        sk = self.ql_sk.tim_sk(ma_sk)
+        try:
+            ngay_sk = datetime.strptime(sk.ngay_to_chuc, "%d/%m/%Y").date()
+        except (AttributeError, ValueError):
+            messagebox.showerror("Ngày không hợp lệ", "Không thể đăng ký vì ngày sự kiện không hợp lệ.", parent=self)
+            return
+        if ngay_sk < datetime.now().date():
+            messagebox.showwarning("Sự kiện đã qua", "Không thể đăng ký sự kiện đã diễn ra.", parent=self)
+            return
+        ok, msg = self.ql_sk.dang_ky(ma_sk, self.ma_tv, self.ql_tv)
+        (messagebox.showinfo if ok else messagebox.showwarning)("Đăng ký sự kiện", msg, parent=self)
+        self.tai_dang_ky()
+
+    def huy_dang_ky(self):
+        if not self.ma_tv:
+            return
+        sel = self.tree_sk.selection()
+        if not sel:
+            messagebox.showwarning("Chọn sự kiện", "Hãy chọn sự kiện cần hủy đăng ký.", parent=self)
+            return
+        ma_sk = self.tree_sk.item(sel[0])["values"][0]
+        sk = self.ql_sk.tim_sk(ma_sk)
+        try:
+            khoa_dang_ky = datetime.strptime(sk.ngay_to_chuc, "%d/%m/%Y").date()
+        except (AttributeError, ValueError):
+            messagebox.showerror("Ngày không hợp lệ", "Không thể xác định thời hạn hủy.", parent=self)
+            return
+        if datetime.now().date() >= khoa_dang_ky:
+            messagebox.showwarning("Đã khóa đăng ký", "Chỉ được hủy trước ngày diễn ra sự kiện.", parent=self)
+            return
+        if not messagebox.askyesno("Xác nhận", "Hủy đăng ký sự kiện này?", parent=self):
+            return
+        ok, msg = self.ql_sk.huy_dang_ky(ma_sk, self.ma_tv)
+        (messagebox.showinfo if ok else messagebox.showwarning)("Hủy đăng ký", msg, parent=self)
+        self.tai_dang_ky()
+
+    def xem_qr(self):
+        if not self.ma_tv:
+            messagebox.showwarning("Hồ sơ chưa liên kết", "Tài khoản chưa có hồ sơ thành viên. Vui lòng liên hệ Admin.", parent=self)
+            return
+        tv = self.ql_tv.tim_theo_ma(self.ma_tv)
         if tv:
             CuaSoQR(self, tv.ma_dinh_danh, tv.ho_ten)
         else:
-            messagebox.showwarning("Không tìm thấy", "Mã thành viên không tồn tại!")
+            messagebox.showwarning("Không tìm thấy", "Không tìm thấy hồ sơ QR của bạn.", parent=self)
 
     def xem_tin_tuc(self):
         ds = LuuTruJSON.doc_file(FILE_TIN_TUC, [])
