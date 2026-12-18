@@ -1,12 +1,20 @@
 [
     {
         "ten_dang_nhap": "admin",
-        "mat_khau_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-        "vai_tro": "Admin"
+        "mat_khau_hash": "pbkdf2_sha256$310000$e4af5e8464ba3c34a8451f6d166bc59b$46d74c778d5088bca32a8972d1bad77b52c21b07e9298a1d93d7daabfdbf37ac",
+        "vai_tro": "Admin",
+        "ma_tv": null
+    },
+    {
+        "ten_dang_nhap": "philong",
+        "mat_khau_hash": "pbkdf2_sha256$310000$a45be4fb6fc4d34dc184d42dc387ded0$8b756ca9f90d897fafee8f79aff1dcd7d5c7b6a6df1f5080c6ea79ea058a2a50",
+        "vai_tro": "SinhVien",
+        "ma_tv": "TV101"
     },
     {
         "ten_dang_nhap": "sinhvien",
-        "mat_khau_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-        "vai_tro": "SinhVien"
+        "mat_khau_hash": "pbkdf2_sha256$310000$02761a96ab2367c2b99f02ee5a5976bc$b997ee455446846f55dec26879823d3f5b11ab43b993222b0921ed00c4828b29",
+        "vai_tro": "SinhVien",
+        "ma_tv": "TV102"
     }
 ]

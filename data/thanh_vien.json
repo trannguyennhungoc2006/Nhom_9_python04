@@ -6,7 +6,7 @@
         "sdt": "0901234501",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 42
+        "diem_hoat_dong": 15
     },
     {
         "ma_dinh_danh": "TV002",
@@ -15,7 +15,7 @@
         "sdt": "0901234502",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 25
+        "diem_hoat_dong": 50
     },
     {
         "ma_dinh_danh": "TV003",
@@ -24,16 +24,7 @@
         "sdt": "0901234503",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 29
-    },
-    {
-        "ma_dinh_danh": "TV004",
-        "ho_ten": "Vũ Văn Linh",
-        "email": "sv4@huit.edu.vn",
-        "sdt": "0901234504",
-        "ban": "Ban Truyền Thông",
-        "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 63
+        "diem_hoat_dong": 40
     },
     {
         "ma_dinh_danh": "TV005",
@@ -42,7 +33,7 @@
         "sdt": "0901234505",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 46
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV006",
@@ -51,7 +42,7 @@
         "sdt": "0901234506",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 77
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV007",
@@ -60,16 +51,7 @@
         "sdt": "0901234507",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 78
-    },
-    {
-        "ma_dinh_danh": "TV008",
-        "ho_ten": "Trần Văn Linh",
-        "email": "sv8@huit.edu.vn",
-        "sdt": "0901234508",
-        "ban": "Ban Hậu Cần",
-        "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 19
+        "diem_hoat_dong": 50
     },
     {
         "ma_dinh_danh": "TV009",
@@ -78,7 +60,7 @@
         "sdt": "0901234509",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 62
+        "diem_hoat_dong": 30
     },
     {
         "ma_dinh_danh": "TV010",
@@ -87,7 +69,7 @@
         "sdt": "0901234510",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 94
+        "diem_hoat_dong": 60
     },
     {
         "ma_dinh_danh": "TV011",
@@ -96,7 +78,7 @@
         "sdt": "0901234511",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 62
+        "diem_hoat_dong": 30
     },
     {
         "ma_dinh_danh": "TV012",
@@ -105,7 +87,7 @@
         "sdt": "0901234512",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 59
+        "diem_hoat_dong": 15
     },
     {
         "ma_dinh_danh": "TV013",
@@ -114,7 +96,7 @@
         "sdt": "0901234513",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 14
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV014",
@@ -123,7 +105,7 @@
         "sdt": "0901234514",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Trưởng ban",
-        "diem_hoat_dong": 73
+        "diem_hoat_dong": 60
     },
     {
         "ma_dinh_danh": "TV015",
@@ -132,7 +114,7 @@
         "sdt": "0901234515",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Trưởng ban",
-        "diem_hoat_dong": 28
+        "diem_hoat_dong": 50
     },
     {
         "ma_dinh_danh": "TV016",
@@ -141,7 +123,7 @@
         "sdt": "0901234516",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Trưởng ban",
-        "diem_hoat_dong": 43
+        "diem_hoat_dong": 75
     },
     {
         "ma_dinh_danh": "TV017",
@@ -150,7 +132,7 @@
         "sdt": "0901234517",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 40
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV018",
@@ -159,7 +141,7 @@
         "sdt": "0901234518",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Trưởng ban",
-        "diem_hoat_dong": 95
+        "diem_hoat_dong": 60
     },
     {
         "ma_dinh_danh": "TV019",
@@ -168,7 +150,7 @@
         "sdt": "0901234519",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 24
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV020",
@@ -177,7 +159,7 @@
         "sdt": "0901234520",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 23
+        "diem_hoat_dong": 40
     },
     {
         "ma_dinh_danh": "TV021",
@@ -186,7 +168,7 @@
         "sdt": "0901234521",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 75
+        "diem_hoat_dong": 70
     },
     {
         "ma_dinh_danh": "TV022",
@@ -195,7 +177,7 @@
         "sdt": "0901234522",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 27
+        "diem_hoat_dong": 55
     },
     {
         "ma_dinh_danh": "TV023",
@@ -204,7 +186,7 @@
         "sdt": "0901234523",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Trưởng ban",
-        "diem_hoat_dong": 25
+        "diem_hoat_dong": 30
     },
     {
         "ma_dinh_danh": "TV024",
@@ -213,7 +195,7 @@
         "sdt": "0901234524",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 59
+        "diem_hoat_dong": 40
     },
     {
         "ma_dinh_danh": "TV025",
@@ -222,7 +204,7 @@
         "sdt": "0901234525",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 17
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV026",
@@ -231,7 +213,7 @@
         "sdt": "0901234526",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 80
+        "diem_hoat_dong": 50
     },
     {
         "ma_dinh_danh": "TV027",
@@ -240,7 +222,7 @@
         "sdt": "0901234527",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 79
+        "diem_hoat_dong": 60
     },
     {
         "ma_dinh_danh": "TV028",
@@ -249,7 +231,7 @@
         "sdt": "0901234528",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Trưởng ban",
-        "diem_hoat_dong": 70
+        "diem_hoat_dong": 10
     },
     {
         "ma_dinh_danh": "TV029",
@@ -258,7 +240,7 @@
         "sdt": "0901234529",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 56
+        "diem_hoat_dong": 70
     },
     {
         "ma_dinh_danh": "TV030",
@@ -267,7 +249,7 @@
         "sdt": "0901234530",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 88
+        "diem_hoat_dong": 60
     },
     {
         "ma_dinh_danh": "TV031",
@@ -276,7 +258,7 @@
         "sdt": "0912403031",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 77
+        "diem_hoat_dong": 70
     },
     {
         "ma_dinh_danh": "TV032",
@@ -285,7 +267,7 @@
         "sdt": "0933103032",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 99
+        "diem_hoat_dong": 45
     },
     {
         "ma_dinh_danh": "TV033",
@@ -294,7 +276,7 @@
         "sdt": "0969645033",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 92
+        "diem_hoat_dong": 45
     },
     {
         "ma_dinh_danh": "TV034",
@@ -303,7 +285,7 @@
         "sdt": "0354295034",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 54
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV035",
@@ -321,16 +303,16 @@
         "sdt": "0971344036",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 90
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV037",
-        "ho_ten": "Trịnh Quốc Sơn",
+        "ho_ten": "Trịnh Quốc Tịnh",
         "email": "son.trinh037@huit.edu.vn",
         "sdt": "0941117037",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 24
+        "diem_hoat_dong": 70
     },
     {
         "ma_dinh_danh": "TV038",
@@ -339,7 +321,7 @@
         "sdt": "0906413038",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 24
+        "diem_hoat_dong": 20
     },
     {
         "ma_dinh_danh": "TV039",
@@ -348,7 +330,7 @@
         "sdt": "0798953039",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 42
+        "diem_hoat_dong": 20
     },
     {
         "ma_dinh_danh": "TV040",
@@ -357,7 +339,7 @@
         "sdt": "0708744040",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 46
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV041",
@@ -366,7 +348,7 @@
         "sdt": "0912588041",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 99
+        "diem_hoat_dong": 40
     },
     {
         "ma_dinh_danh": "TV042",
@@ -375,7 +357,7 @@
         "sdt": "0988651042",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 21
+        "diem_hoat_dong": 40
     },
     {
         "ma_dinh_danh": "TV043",
@@ -384,7 +366,7 @@
         "sdt": "0836559043",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 28
+        "diem_hoat_dong": 70
     },
     {
         "ma_dinh_danh": "TV044",
@@ -393,7 +375,7 @@
         "sdt": "0358350044",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 32
+        "diem_hoat_dong": 65
     },
     {
         "ma_dinh_danh": "TV045",
@@ -402,7 +384,7 @@
         "sdt": "0325092045",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 24
+        "diem_hoat_dong": 60
     },
     {
         "ma_dinh_danh": "TV046",
@@ -411,7 +393,7 @@
         "sdt": "0909856046",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 16
+        "diem_hoat_dong": 20
     },
     {
         "ma_dinh_danh": "TV047",
@@ -420,7 +402,7 @@
         "sdt": "0988956047",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 76
+        "diem_hoat_dong": 50
     },
     {
         "ma_dinh_danh": "TV048",
@@ -429,7 +411,7 @@
         "sdt": "0903697048",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 63
+        "diem_hoat_dong": 70
     },
     {
         "ma_dinh_danh": "TV049",
@@ -438,7 +420,7 @@
         "sdt": "0325673049",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 69
+        "diem_hoat_dong": 15
     },
     {
         "ma_dinh_danh": "TV050",
@@ -447,7 +429,7 @@
         "sdt": "0945861050",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 42
+        "diem_hoat_dong": 60
     },
     {
         "ma_dinh_danh": "TV051",
@@ -456,7 +438,7 @@
         "sdt": "0351998051",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 55
+        "diem_hoat_dong": 15
     },
     {
         "ma_dinh_danh": "TV052",
@@ -465,7 +447,7 @@
         "sdt": "0329238052",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 82
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV053",
@@ -474,7 +456,7 @@
         "sdt": "0914044053",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 23
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV054",
@@ -483,7 +465,7 @@
         "sdt": "0947615054",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 30
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV055",
@@ -492,7 +474,7 @@
         "sdt": "0701651055",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 94
+        "diem_hoat_dong": 45
     },
     {
         "ma_dinh_danh": "TV056",
@@ -501,7 +483,7 @@
         "sdt": "0709565056",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 55
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV057",
@@ -510,7 +492,7 @@
         "sdt": "0836147057",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 45
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV058",
@@ -519,7 +501,7 @@
         "sdt": "0795915058",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 73
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV059",
@@ -528,7 +510,7 @@
         "sdt": "0322638059",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 24
+        "diem_hoat_dong": 65
     },
     {
         "ma_dinh_danh": "TV060",
@@ -537,7 +519,7 @@
         "sdt": "0963170060",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 59
+        "diem_hoat_dong": 55
     },
     {
         "ma_dinh_danh": "TV061",
@@ -546,7 +528,7 @@
         "sdt": "0963584061",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 71
+        "diem_hoat_dong": 60
     },
     {
         "ma_dinh_danh": "TV062",
@@ -555,7 +537,7 @@
         "sdt": "0799666062",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 16
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV063",
@@ -564,7 +546,7 @@
         "sdt": "0913200063",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 48
+        "diem_hoat_dong": 50
     },
     {
         "ma_dinh_danh": "TV064",
@@ -573,7 +555,7 @@
         "sdt": "0353546064",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 49
+        "diem_hoat_dong": 20
     },
     {
         "ma_dinh_danh": "TV065",
@@ -582,7 +564,7 @@
         "sdt": "0836617065",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 41
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV066",
@@ -591,7 +573,7 @@
         "sdt": "0961832066",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 26
+        "diem_hoat_dong": 0
     },
     {
         "ma_dinh_danh": "TV067",
@@ -600,7 +582,7 @@
         "sdt": "0906464067",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 31
+        "diem_hoat_dong": 40
     },
     {
         "ma_dinh_danh": "TV068",
@@ -609,7 +591,7 @@
         "sdt": "0328007068",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 86
+        "diem_hoat_dong": 50
     },
     {
         "ma_dinh_danh": "TV069",
@@ -618,7 +600,7 @@
         "sdt": "0833442069",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 84
+        "diem_hoat_dong": 40
     },
     {
         "ma_dinh_danh": "TV070",
@@ -627,7 +609,7 @@
         "sdt": "0353426070",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 70
+        "diem_hoat_dong": 45
     },
     {
         "ma_dinh_danh": "TV071",
@@ -636,7 +618,7 @@
         "sdt": "0971653071",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 60
+        "diem_hoat_dong": 10
     },
     {
         "ma_dinh_danh": "TV072",
@@ -645,7 +627,7 @@
         "sdt": "0916794072",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 86
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV073",
@@ -654,7 +636,7 @@
         "sdt": "0934878073",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 35
+        "diem_hoat_dong": 45
     },
     {
         "ma_dinh_danh": "TV074",
@@ -663,7 +645,7 @@
         "sdt": "0936442074",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 67
+        "diem_hoat_dong": 55
     },
     {
         "ma_dinh_danh": "TV075",
@@ -672,7 +654,7 @@
         "sdt": "0832771075",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 63
+        "diem_hoat_dong": 15
     },
     {
         "ma_dinh_danh": "TV076",
@@ -681,7 +663,7 @@
         "sdt": "0948541076",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 59
+        "diem_hoat_dong": 70
     },
     {
         "ma_dinh_danh": "TV077",
@@ -690,7 +672,7 @@
         "sdt": "0904164077",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 66
+        "diem_hoat_dong": 10
     },
     {
         "ma_dinh_danh": "TV078",
@@ -699,7 +681,7 @@
         "sdt": "0915573078",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 59
+        "diem_hoat_dong": 10
     },
     {
         "ma_dinh_danh": "TV079",
@@ -708,7 +690,7 @@
         "sdt": "0356425079",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 18
+        "diem_hoat_dong": 15
     },
     {
         "ma_dinh_danh": "TV080",
@@ -717,7 +699,7 @@
         "sdt": "0705349080",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 19
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV081",
@@ -726,7 +708,7 @@
         "sdt": "0976139081",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 70
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV082",
@@ -735,7 +717,7 @@
         "sdt": "0984114082",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 47
+        "diem_hoat_dong": 70
     },
     {
         "ma_dinh_danh": "TV083",
@@ -744,7 +726,7 @@
         "sdt": "0359821083",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 100
+        "diem_hoat_dong": 55
     },
     {
         "ma_dinh_danh": "TV084",
@@ -753,7 +735,7 @@
         "sdt": "0916409084",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 94
+        "diem_hoat_dong": 50
     },
     {
         "ma_dinh_danh": "TV085",
@@ -762,7 +744,7 @@
         "sdt": "0969308085",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 54
+        "diem_hoat_dong": 60
     },
     {
         "ma_dinh_danh": "TV086",
@@ -771,7 +753,7 @@
         "sdt": "0835844086",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 85
+        "diem_hoat_dong": 30
     },
     {
         "ma_dinh_danh": "TV087",
@@ -780,7 +762,7 @@
         "sdt": "0797211087",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 37
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV088",
@@ -789,7 +771,7 @@
         "sdt": "0989977088",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 15
+        "diem_hoat_dong": 45
     },
     {
         "ma_dinh_danh": "TV089",
@@ -798,7 +780,7 @@
         "sdt": "0986279089",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 74
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV090",
@@ -807,7 +789,7 @@
         "sdt": "0949375090",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 75
+        "diem_hoat_dong": 20
     },
     {
         "ma_dinh_danh": "TV091",
@@ -816,7 +798,7 @@
         "sdt": "0356491091",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 26
+        "diem_hoat_dong": 65
     },
     {
         "ma_dinh_danh": "TV092",
@@ -825,7 +807,7 @@
         "sdt": "0943414092",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 18
+        "diem_hoat_dong": 10
     },
     {
         "ma_dinh_danh": "TV093",
@@ -834,7 +816,7 @@
         "sdt": "0702193093",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 73
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV094",
@@ -843,7 +825,7 @@
         "sdt": "0837291094",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 78
+        "diem_hoat_dong": 35
     },
     {
         "ma_dinh_danh": "TV095",
@@ -852,7 +834,7 @@
         "sdt": "0791090095",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 28
+        "diem_hoat_dong": 20
     },
     {
         "ma_dinh_danh": "TV096",
@@ -861,7 +843,7 @@
         "sdt": "0839486096",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 74
+        "diem_hoat_dong": 40
     },
     {
         "ma_dinh_danh": "TV097",
@@ -870,7 +852,7 @@
         "sdt": "0918478097",
         "ban": "Ban Chuyên Môn",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 32
+        "diem_hoat_dong": 65
     },
     {
         "ma_dinh_danh": "TV098",
@@ -879,7 +861,7 @@
         "sdt": "0706198098",
         "ban": "Ban Sự Kiện",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 71
+        "diem_hoat_dong": 40
     },
     {
         "ma_dinh_danh": "TV099",
@@ -888,7 +870,7 @@
         "sdt": "0358305099",
         "ban": "Ban Truyền Thông",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 35
+        "diem_hoat_dong": 25
     },
     {
         "ma_dinh_danh": "TV100",
@@ -897,6 +879,42 @@
         "sdt": "0945543100",
         "ban": "Ban Hậu Cần",
         "chuc_vu": "Thành viên",
-        "diem_hoat_dong": 81
+        "diem_hoat_dong": 45
+    },
+    {
+        "ma_dinh_danh": "TV101",
+        "ho_ten": "Nguyễn Phi Long",
+        "email": "nguyenphilong@gmail.com",
+        "sdt": "0378945612",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 45
+    },
+    {
+        "ma_dinh_danh": "TV102",
+        "ho_ten": "Lê Văn Cường",
+        "email": "levancuong@gmail.com",
+        "sdt": "0364578912",
+        "ban": "Ban Chuyên Môn",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 60
+    },
+    {
+        "ma_dinh_danh": "TV004",
+        "ho_ten": "Nguyễn Quốc Đạt",
+        "email": "sv04@huit.edu.vn",
+        "sdt": "0901234504",
+        "ban": "Ban Truyền Thông",
+        "chuc_vu": "Trưởng ban",
+        "diem_hoat_dong": 15
+    },
+    {
+        "ma_dinh_danh": "TV008",
+        "ho_ten": "Phạm Quốc Trang",
+        "email": "sv08@huit.edu.vn",
+        "sdt": "0901234508",
+        "ban": "Ban Hậu Cần",
+        "chuc_vu": "Thành viên",
+        "diem_hoat_dong": 15
     }
 ]
