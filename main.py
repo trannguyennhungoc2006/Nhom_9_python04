@@ -5,10 +5,13 @@ from ban_va_quyen import (
     FILE_BAN,
     FILE_DANG_KY,
     FILE_HOI_PHI,
+    FILE_KHOAN_THU_HOI_PHI,
+    FILE_GIAO_DICH_HOI_PHI,
     FILE_SU_KIEN,
     FILE_TAI_KHOAN,
     FILE_THANH_VIEN,
     FILE_TIN_TUC,
+    FILE_THONG_BAO,
     LuuTruJSON,
     QuanLyTaiKhoan,
 )
@@ -22,7 +25,10 @@ def khoi_tao_du_lieu():
         FILE_SU_KIEN,
         FILE_DANG_KY,
         FILE_HOI_PHI,
+        FILE_KHOAN_THU_HOI_PHI,
+        FILE_GIAO_DICH_HOI_PHI,
         FILE_TIN_TUC,
+        FILE_THONG_BAO,
         FILE_BAN,
     ):
         du_lieu = LuuTruJSON.doc_file(duong_dan, [])
@@ -51,3 +57,4 @@ def khoi_dong():
 
 if __name__ == "__main__":
     khoi_dong()
+ 
